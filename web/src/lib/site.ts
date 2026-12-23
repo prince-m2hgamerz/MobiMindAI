@@ -61,7 +61,7 @@ export const FOOTER_RESOURCES = [
 
 export const FOOTER_LEGAL = [
   { href: '/privacy', label: 'Privacy policy' },
-  { href: '/terms', label: 'Terms of use (draft)' },
+  { href: '/terms', label: 'Terms of use' },
   { href: '/delete-account', label: 'Account & data deletion' },
   { href: '/safety', label: 'AI safety & reporting' },
 ] as const;
