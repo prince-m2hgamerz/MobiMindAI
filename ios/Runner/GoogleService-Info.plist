@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>151263336461-4ikr8badl0qjtkhrbab21ubegt39nf75.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.151263336461-4ikr8badl0qjtkhrbab21ubegt39nf75</string>
+	<key>API_KEY</key>
+	<string>AIzaSyBBeMfIwZm2QfHHCR6gvKizZAQ0zG_E-IY</string>
+	<key>GCM_SENDER_ID</key>
+	<string>151263336461</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>in.m2hwebsolution.mobimind</string>
+	<key>PROJECT_ID</key>
+	<string>mobimind-ai</string>
+	<key>STORAGE_BUCKET</key>
+	<string>mobimind-ai.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:151263336461:ios:a93fcac27c3083362e1d44</string>
+</dict>
+</plist>

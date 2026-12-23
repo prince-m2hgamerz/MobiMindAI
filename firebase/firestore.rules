@@ -1,0 +1,44 @@
+rules_version = '2';
+
+// =============================================================================
+// Cloud Firestore Security Rules - MobiMind AI (project: mobimind-ai)
+// =============================================================================
+// Every client document lives under /users/{userId} and is owner-only:
+//   /users/{uid}                                  profile
+//   /users/{uid}/conversations/{conversationId}   chat metadata
+//   /users/{uid}/conversations/{cid}/messages/{mid}
+// Model weights are downloaded from allowlisted HTTPS hosts and never stored
+// in Firestore. Everything outside /users/{userId} is denied by default.
+// =============================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function validProfile() {
+        return request.resource.data.keys().hasOnly([
+          'displayName', 'email', 'photoURL', 'createdAt', 'lastLoginAt', 'syncEnabled'
+        ])
+        && request.resource.data.email is string
+        && request.resource.data.email == request.auth.token.email;
+      }
+
+      // Profile document: /users/{uid}
+      allow read: if isOwner();
+      allow create, update: if isOwner() && validProfile();
+      allow delete: if isOwner();
+
+      // Nested chats and messages: /users/{uid}/conversations/{id}[/messages/{id}]
+      match /{document=**} {
+        allow read, create, update, delete: if isOwner();
+      }
+    }
+
+    // Default deny-all fallback for every other path.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

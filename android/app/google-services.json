@@ -1,0 +1,62 @@
+{
+  "project_info": {
+    "project_number": "151263336461",
+    "project_id": "mobimind-ai",
+    "storage_bucket": "mobimind-ai.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:151263336461:android:ae3b4a0a0ea75f222e1d44",
+        "android_client_info": {
+          "package_name": "in.m2hwebsolution.mobimind"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "151263336461-6nft8oq0jv1a4hg9b44ggrv555obuk9a.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "in.m2hwebsolution.mobimind",
+            "certificate_hash": "700c2b3f1a35f93a6114c5ea0ee895a27723c9e7"
+          }
+        },
+        {
+          "client_id": "151263336461-do9e0g0tm829h86aclbo8i8tpdmlvs3d.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "in.m2hwebsolution.mobimind",
+            "certificate_hash": "53a636c853f28feef027c36bfcd4b40b1a1b7f00"
+          }
+        },
+        {
+          "client_id": "151263336461-jns1ukumdiuqluhv5bp13antk3a6k215.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC474ukJsdObHB1H-_onEguMyiObFPamYQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "151263336461-jns1ukumdiuqluhv5bp13antk3a6k215.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "151263336461-4ikr8badl0qjtkhrbab21ubegt39nf75.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "in.m2hwebsolution.mobimind"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
