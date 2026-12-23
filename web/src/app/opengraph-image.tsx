@@ -15,87 +15,93 @@ export default function OpenGraphImage() {
           width: '100%',
           height: '100%',
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: '#f2f2f7',
-          backgroundImage:
-            'radial-gradient(circle at 12% 10%, rgba(232,137,102,0.38), transparent 45%), radial-gradient(circle at 88% 20%, rgba(128,178,232,0.32), transparent 48%)',
-          padding: 56,
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          backgroundColor: '#faf9f5',
+          padding: 72,
           fontFamily: 'system-ui, sans-serif',
         }}
       >
         <div
           style={{
-            width: '100%',
-            height: '100%',
             display: 'flex',
-            flexDirection: 'column',
+            alignItems: 'center',
             justifyContent: 'space-between',
-            borderRadius: 40,
-            background: 'rgba(255,255,255,0.88)',
-            border: '2px solid rgba(255,255,255,0.96)',
-            boxShadow: '0 24px 60px rgba(18,18,20,0.10)',
-            padding: 64,
+            borderBottom: '1px solid #dedcd1',
+            paddingBottom: 28,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-            <div
-              style={{
-                width: 68,
-                height: 68,
-                borderRadius: 20,
-                background: 'linear-gradient(135deg, #d8724e, #a64627)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#fff',
-                fontSize: 36,
-                fontWeight: 800,
-              }}
-            >
-              M
-            </div>
-            <div style={{ fontSize: 34, fontWeight: 700, color: '#121214' }}>
-              MobiMind AI
-            </div>
+          <div
+            style={{
+              fontSize: 24,
+              fontWeight: 700,
+              letterSpacing: '0.18em',
+              color: '#141413',
+              textTransform: 'uppercase',
+            }}
+          >
+            MOBIMIND AI
           </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                fontSize: 64,
-                fontWeight: 700,
-                lineHeight: 1.08,
-                color: '#121214',
-              }}
-            >
-              <span>Download your AI once.</span>
-              <span>Chat anywhere.</span>
-            </div>
-            <div style={{ fontSize: 28, color: '#4a4a52' }}>
-              Offline-first Android AI chat powered by llama.cpp · 39 verified GGUF models
-            </div>
+          <div
+            style={{
+              fontSize: 18,
+              letterSpacing: '0.08em',
+              color: '#5e5d59',
+              textTransform: 'uppercase',
+            }}
+          >
+            ANDROID · V1.0.0 · OFFLINE-FIRST
           </div>
+        </div>
 
-          <div style={{ display: 'flex', gap: 16 }}>
-            {['On-Device Inference', 'SHA-256 Verified', 'No Ads · No Trackers'].map((label) => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              fontSize: 74,
+              fontWeight: 600,
+              lineHeight: 1.04,
+              letterSpacing: '-0.02em',
+              color: '#141413',
+            }}
+          >
+            <span>Download your AI once.</span>
+            <span>Chat anywhere.</span>
+          </div>
+          <div style={{ fontSize: 26, color: '#5e5d59', lineHeight: 1.4 }}>
+            39 SHA-256 verified open-weight GGUF models running locally on Android with llama.cpp.
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 14,
+            borderTop: '1px solid #dedcd1',
+            paddingTop: 28,
+          }}
+        >
+          {['ON-DEVICE INFERENCE', 'ARM KLEIDIAI V1.32.0', 'NO ADS · NO TRACKERS'].map(
+            (label) => (
               <div
                 key={label}
                 style={{
-                  borderRadius: 999,
-                  background: 'rgba(198,93,59,0.12)',
-                  color: '#a64627',
-                  padding: '10px 22px',
-                  fontSize: 22,
-                  fontWeight: 700,
+                  borderRadius: 4,
+                  backgroundColor: '#f5f4ed',
+                  border: '1px solid #dedcd1',
+                  color: '#30302e',
+                  padding: '8px 14px',
+                  fontSize: 16,
+                  fontWeight: 600,
+                  letterSpacing: '0.06em',
                 }}
               >
                 {label}
               </div>
-            ))}
-          </div>
+            )
+          )}
         </div>
       </div>
     ),

@@ -1,53 +1,53 @@
 {
   "project_info": {
-    "project_number": "151263336461",
-    "project_id": "mobimind-ai",
-    "storage_bucket": "mobimind-ai.firebasestorage.app"
+    "project_number": "YOUR_PROJECT_NUMBER",
+    "project_id": "YOUR_FIREBASE_PROJECT_ID",
+    "storage_bucket": "YOUR_FIREBASE_PROJECT_ID.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:151263336461:android:ae3b4a0a0ea75f222e1d44",
+        "mobilesdk_app_id": "1:YOUR_PROJECT_NUMBER:android:YOUR_ANDROID_APP_ID",
         "android_client_info": {
           "package_name": "in.m2hwebsolution.mobimind"
         }
       },
       "oauth_client": [
         {
-          "client_id": "151263336461-6nft8oq0jv1a4hg9b44ggrv555obuk9a.apps.googleusercontent.com",
+          "client_id": "YOUR_DEBUG_OAUTH_CLIENT_ID.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "in.m2hwebsolution.mobimind",
-            "certificate_hash": "700c2b3f1a35f93a6114c5ea0ee895a27723c9e7"
+            "certificate_hash": "YOUR_DEBUG_SHA1_LOWERCASE_NO_COLONS"
           }
         },
         {
-          "client_id": "151263336461-do9e0g0tm829h86aclbo8i8tpdmlvs3d.apps.googleusercontent.com",
+          "client_id": "YOUR_RELEASE_OAUTH_CLIENT_ID.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "in.m2hwebsolution.mobimind",
-            "certificate_hash": "53a636c853f28feef027c36bfcd4b40b1a1b7f00"
+            "certificate_hash": "YOUR_RELEASE_SHA1_LOWERCASE_NO_COLONS"
           }
         },
         {
-          "client_id": "151263336461-jns1ukumdiuqluhv5bp13antk3a6k215.apps.googleusercontent.com",
+          "client_id": "YOUR_WEB_OAUTH_CLIENT_ID.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyC474ukJsdObHB1H-_onEguMyiObFPamYQ"
+          "current_key": "YOUR_FIREBASE_ANDROID_API_KEY"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "151263336461-jns1ukumdiuqluhv5bp13antk3a6k215.apps.googleusercontent.com",
+              "client_id": "YOUR_WEB_OAUTH_CLIENT_ID.apps.googleusercontent.com",
               "client_type": 3
             },
             {
-              "client_id": "151263336461-4ikr8badl0qjtkhrbab21ubegt39nf75.apps.googleusercontent.com",
+              "client_id": "YOUR_IOS_OAUTH_CLIENT_ID.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
                 "bundle_id": "in.m2hwebsolution.mobimind"

@@ -3,21 +3,21 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>151263336461-4ikr8badl0qjtkhrbab21ubegt39nf75.apps.googleusercontent.com</string>
+	<string>YOUR_IOS_OAUTH_CLIENT_ID.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.151263336461-4ikr8badl0qjtkhrbab21ubegt39nf75</string>
+	<string>com.googleusercontent.apps.YOUR_IOS_OAUTH_CLIENT_ID</string>
 	<key>API_KEY</key>
-	<string>AIzaSyBBeMfIwZm2QfHHCR6gvKizZAQ0zG_E-IY</string>
+	<string>YOUR_FIREBASE_IOS_API_KEY</string>
 	<key>GCM_SENDER_ID</key>
-	<string>151263336461</string>
+	<string>YOUR_PROJECT_NUMBER</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
 	<string>in.m2hwebsolution.mobimind</string>
 	<key>PROJECT_ID</key>
-	<string>mobimind-ai</string>
+	<string>YOUR_FIREBASE_PROJECT_ID</string>
 	<key>STORAGE_BUCKET</key>
-	<string>mobimind-ai.firebasestorage.app</string>
+	<string>YOUR_FIREBASE_PROJECT_ID.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -29,6 +29,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:151263336461:ios:a93fcac27c3083362e1d44</string>
+	<string>1:YOUR_PROJECT_NUMBER:ios:YOUR_IOS_APP_ID</string>
 </dict>
 </plist>

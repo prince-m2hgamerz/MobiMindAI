@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Flag, Mail, ShieldAlert, Trash2 } from 'lucide-react';
-import { GlassCard, PageHeader } from '@/components/Glass';
+import { ArrowRight, Mail } from 'lucide-react';
+import { PageHeader, RelatedMeta } from '@/components/Glass';
 import { APP_ID, PUBLISHER, SUPPORT_EMAIL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -16,77 +16,79 @@ export default function SupportPage() {
       <PageHeader
         eyebrow="Support"
         title="Contact M2H Web Solution"
-        description="Have a bug report, model question, privacy inquiry, or deletion request? Reach us directly by email — we do not run tracking chat widgets."
+        description="Have a bug report, model question, privacy inquiry, or deletion request? Reach us directly by email—we do not run third-party tracking chat widgets."
       />
 
-      <section className="mx-auto max-w-5xl space-y-6 px-5 sm:px-6">
-        <GlassCard className="p-6 sm:p-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-4">
-              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-strong">
-                <Mail className="h-6 w-6" />
-              </span>
-              <div>
-                <h2 className="font-serif text-2xl font-semibold text-ink">
-                  Email support
-                </h2>
-                <p className="mt-1 text-sm text-ink-secondary">
-                  Publisher: {PUBLISHER} · App ID:{' '}
-                  <code className="rounded bg-surface-alt px-1.5 py-0.5 font-mono text-xs text-ink">
-                    {APP_ID}
-                  </code>
-                </p>
-              </div>
+      <section className="mx-auto max-w-[1280px] space-y-12 px-5 sm:px-10 lg:px-20">
+        <div className="paper-card max-w-[820px] p-8">
+          <RelatedMeta label="Direct email" trailing={PUBLISHER} />
+          <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-sans text-[26px] font-bold leading-[31px] text-ink">
+                {SUPPORT_EMAIL}
+              </h2>
+              <p className="mt-2 text-[14px] text-ink-muted">
+                App ID: <code className="code-chip">{APP_ID}</code>
+              </p>
             </div>
             <a
               href={`mailto:${SUPPORT_EMAIL}?subject=MobiMind%20AI%20Support`}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-accent-strong px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-92"
+              className="btn-primary shrink-0"
             >
               <Mail className="h-4 w-4" />
-              {SUPPORT_EMAIL}
+              Send email
             </a>
           </div>
-          <p className="mt-5 text-sm leading-6 text-ink-secondary">
-            When reporting a bug, helpful details include your phone model, Android version, RAM
-            amount, the model name/variant you used, and what happened. Please do{' '}
-            <strong className="text-ink">not</strong> send passwords or private chats you do not
-            want to share.
+          <p className="mt-6 border-t border-hairline pt-5 font-serif text-[17px] leading-[25.5px] text-ink-muted">
+            When reporting a bug, helpful details include your phone model,
+            Android version, RAM amount, the model name/variant you used, and
+            what happened. Please do{' '}
+            <strong className="font-semibold text-ink">not</strong> send
+            passwords or private chats you do not want to share.
           </p>
-        </GlassCard>
+        </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <GlassCard>
-            <Flag className="h-5 w-5 text-accent-strong" />
-            <h3 className="mt-3 text-base font-semibold text-ink">Report an AI response</h3>
-            <p className="mt-1.5 text-sm leading-6 text-ink-secondary">
-              Use the flag button beneath any AI reply inside the app for the fastest safety report.
-            </p>
-            <Link href="/safety" className="mt-3 inline-block text-sm font-semibold text-accent-strong hover:underline">
-              AI safety &amp; reporting →
-            </Link>
-          </GlassCard>
-
-          <GlassCard>
-            <Trash2 className="h-5 w-5 text-accent-strong" />
-            <h3 className="mt-3 text-base font-semibold text-ink">Delete account or data</h3>
-            <p className="mt-1.5 text-sm leading-6 text-ink-secondary">
-              Delete immediately inside Settings → Account, or email us with your sign-in address.
-            </p>
-            <Link href="/delete-account" className="mt-3 inline-block text-sm font-semibold text-accent-strong hover:underline">
-              Account deletion page →
-            </Link>
-          </GlassCard>
-
-          <GlassCard>
-            <ShieldAlert className="h-5 w-5 text-accent-strong" />
-            <h3 className="mt-3 text-base font-semibold text-ink">Troubleshooting</h3>
-            <p className="mt-1.5 text-sm leading-6 text-ink-secondary">
-              Check answers on slow inference, RAM tiers, downloads, and Google Sign-In errors.
-            </p>
-            <Link href="/faq" className="mt-3 inline-block text-sm font-semibold text-accent-strong hover:underline">
-              Read FAQ →
-            </Link>
-          </GlassCard>
+        <div className="grid gap-8 md:grid-cols-3">
+          {[
+            {
+              label: '01 · Safety',
+              title: 'Report an AI response',
+              body: 'Use the flag button beneath any AI reply inside the app for the fastest safety report.',
+              href: '/safety',
+              cta: 'AI safety & reporting',
+            },
+            {
+              label: '02 · Privacy',
+              title: 'Delete account or data',
+              body: 'Delete immediately inside Settings → Account, or email us with your sign-in address.',
+              href: '/delete-account',
+              cta: 'Account deletion page',
+            },
+            {
+              label: '03 · Help',
+              title: 'Troubleshooting',
+              body: 'Check answers on slow inference, RAM tiers, downloads, and Google Sign-In errors.',
+              href: '/faq',
+              cta: 'Read FAQ',
+            },
+          ].map((item) => (
+            <div key={item.label} className="border-t border-hairline pt-5">
+              <p className="mono-label text-ink-muted">{item.label}</p>
+              <h3 className="mt-2 font-sans text-[18px] font-bold text-ink">
+                {item.title}
+              </h3>
+              <p className="mt-2 text-[15px] leading-[22px] text-ink-muted">
+                {item.body}
+              </p>
+              <Link
+                href={item.href}
+                className="btn-small mt-5"
+              >
+                {item.cta}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          ))}
         </div>
       </section>
     </div>

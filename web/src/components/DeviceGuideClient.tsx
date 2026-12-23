@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircle2, Info, AlertTriangle } from 'lucide-react';
 import {
   RAM_TIERS,
   catalogModels,
@@ -10,7 +9,7 @@ import {
   formatContext,
   plainQuantLabel,
 } from '@/lib/catalog';
-import { GlassCard, Pill } from './Glass';
+import { Pill, RelatedMeta } from './Glass';
 
 export function DeviceGuideClient() {
   const [tierId, setTierId] = useState('6gb');
@@ -28,10 +27,13 @@ export function DeviceGuideClient() {
   const tooHeavy = rows.filter((r) => r.estimate.fit === 'notRecommended');
 
   return (
-    <div className="space-y-6">
-      <GlassCard>
-        <p className="text-sm font-semibold text-ink">Choose your phone’s RAM tier</p>
-        <div className="mt-3 flex flex-wrap gap-2">
+    <div className="space-y-12">
+      <div className="paper-card p-8">
+        <RelatedMeta label="Memory selector" trailing={tier.label} />
+        <p className="mt-4 font-sans text-[16px] font-bold text-ink">
+          Choose your phone’s RAM tier
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
           {RAM_TIERS.map((t) => {
             const active = t.id === tier.id;
             return (
@@ -39,10 +41,10 @@ export function DeviceGuideClient() {
                 key={t.id}
                 type="button"
                 onClick={() => setTierId(t.id)}
-                className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                className={`h-[36px] rounded-[10px] border px-5 text-[15px] transition ${
                   active
-                    ? 'border-accent/60 bg-accent-strong text-white'
-                    : 'border-border bg-surface/80 text-ink hover:bg-surface-alt'
+                    ? 'border-primary bg-primary font-medium text-on-primary'
+                    : 'border-hairline bg-surface-strong text-ink hover:border-hairline-strong'
                 }`}
               >
                 {t.label}
@@ -51,129 +53,145 @@ export function DeviceGuideClient() {
           })}
         </div>
 
-        <div className="mt-5 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-border bg-surface/75 p-4">
-            <p className="text-xs font-medium text-ink-tertiary">Safe budget (45% of total)</p>
-            <p className="mt-1 font-mono text-xl font-semibold text-ink">
+        <div className="mt-7 grid gap-6 border-t border-hairline pt-6 sm:grid-cols-3">
+          <div>
+            <p className="mono-label text-ink-muted">Safe budget (45% of total)</p>
+            <p className="mt-1 font-mono text-[22px] text-ink">
               {formatBytes(tier.safeBudgetBytes)}
             </p>
           </div>
-          <div className="rounded-2xl border border-border bg-surface/75 p-4">
-            <p className="text-xs font-medium text-ink-tertiary">Tight ceiling (55% of total)</p>
-            <p className="mt-1 font-mono text-xl font-semibold text-ink">
+          <div>
+            <p className="mono-label text-ink-muted">Tight ceiling (55% of total)</p>
+            <p className="mt-1 font-mono text-[22px] text-ink">
               {formatBytes(tier.tightBudgetBytes)}
             </p>
           </div>
-          <div className="rounded-2xl border border-border bg-surface/75 p-4">
-            <p className="text-xs font-medium text-ink-tertiary">Catalog files fitting</p>
-            <p className="mt-1 font-mono text-xl font-semibold text-success">
-              {recommended.length} run well · {possible.length} may run
+          <div>
+            <p className="mono-label text-ink-muted">Catalog files fitting</p>
+            <p className="mt-1 font-mono text-[22px] text-ink">
+              {recommended.length} <span className="text-[14px] text-ink-muted">run well</span> ·{' '}
+              {possible.length} <span className="text-[14px] text-ink-muted">tight</span>
             </p>
           </div>
         </div>
-        <p className="mt-4 text-sm text-ink-secondary">{tier.exampleNote}</p>
-      </GlassCard>
+        <p className="mt-5 text-[15px] leading-[22px] text-ink-muted">
+          {tier.exampleNote}
+        </p>
+      </div>
 
+      {/* Runs well */}
       <section aria-labelledby="fit-recommended">
-        <div className="mb-3 flex items-center gap-2">
-          <CheckCircle2 className="h-5 w-5 text-success" />
-          <h2 id="fit-recommended" className="font-serif text-2xl font-semibold text-ink">
-            Runs well ({recommended.length})
+        <div className="border-b border-hairline pb-4">
+          <p className="mono-count text-ink">
+            {recommended.length} <span className="text-ink-muted">models run well</span>
+          </p>
+          <h2
+            id="fit-recommended"
+            className="mt-2 font-sans text-[26px] font-bold leading-[31px] text-ink"
+          >
+            Runs well on {tier.label}
           </h2>
         </div>
+
         {recommended.length === 0 ? (
-          <GlassCard>
-            <p className="text-sm text-ink-secondary">
-              No catalog file fits comfortably in the safe budget for this tier. Check “May run” below.
-            </p>
-          </GlassCard>
+          <p className="mt-5 font-serif text-[17px] text-ink-muted">
+            No catalog file fits comfortably in the safe budget for this tier.
+            Check “May run tightly” below.
+          </p>
         ) : (
-          <GlassCard className="overflow-hidden p-0">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[600px] text-left text-sm">
-                <thead className="border-b border-border bg-surface-alt/60 text-xs font-semibold text-ink-secondary">
-                  <tr>
-                    <th className="px-5 py-3">Model</th>
-                    <th className="px-5 py-3">Choice</th>
-                    <th className="px-5 py-3">File size</th>
-                    <th className="px-5 py-3">Estimated RAM</th>
-                    <th className="px-5 py-3">Planned context</th>
+          <div className="overflow-x-auto border-b border-hairline">
+            <table className="w-full min-w-[620px] text-left">
+              <thead className="border-b border-hairline text-ink-muted">
+                <tr className="mono-label">
+                  <th className="py-3 pr-4 font-normal">Model</th>
+                  <th className="py-3 pr-4 font-normal">Choice</th>
+                  <th className="py-3 pr-4 font-normal">File size</th>
+                  <th className="py-3 pr-4 font-normal">Estimated RAM</th>
+                  <th className="py-3 font-normal">Planned context</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-hairline text-[14px]">
+                {recommended.map(({ model, estimate }) => (
+                  <tr key={model.id}>
+                    <td className="py-3.5 pr-4 font-semibold text-ink">
+                      {model.name}
+                    </td>
+                    <td className="py-3.5 pr-4 text-ink-muted">
+                      {plainQuantLabel(model.quantization)}{' '}
+                      <code className="code-chip ml-1">{model.quantization}</code>
+                    </td>
+                    <td className="py-3.5 pr-4 font-mono text-[12px] text-ink">
+                      {formatBytes(model.downloadSizeBytes)}
+                    </td>
+                    <td className="py-3.5 pr-4 font-mono text-[12px] text-success">
+                      ≈ {formatBytes(estimate.requiredRamBytes)}
+                    </td>
+                    <td className="py-3.5 text-ink-muted">
+                      {formatContext(estimate.contextTokens)} tokens
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {recommended.map(({ model, estimate }) => (
-                    <tr key={model.id}>
-                      <td className="px-5 py-3 font-medium text-ink">{model.name}</td>
-                      <td className="px-5 py-3 text-ink-secondary">
-                        {plainQuantLabel(model.quantization)}{' '}
-                        <span className="font-mono text-xs text-ink-tertiary">
-                          ({model.quantization})
-                        </span>
-                      </td>
-                      <td className="px-5 py-3 font-mono text-xs text-ink">
-                        {formatBytes(model.downloadSizeBytes)}
-                      </td>
-                      <td className="px-5 py-3 font-mono text-xs text-success">
-                        ≈ {formatBytes(estimate.requiredRamBytes)}
-                      </td>
-                      <td className="px-5 py-3 text-xs text-ink-secondary">
-                        {formatContext(estimate.contextTokens)} tokens
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </GlassCard>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
 
+      {/* May run tightly */}
       <section aria-labelledby="fit-possible">
-        <div className="mb-3 flex items-center gap-2">
-          <Info className="h-5 w-5 text-warning" />
-          <h2 id="fit-possible" className="font-serif text-2xl font-semibold text-ink">
+        <div className="border-b border-hairline pb-4">
+          <h2
+            id="fit-possible"
+            className="font-sans text-[21px] font-bold leading-[27px] text-ink"
+          >
             May run tightly ({possible.length})
           </h2>
         </div>
         {possible.length === 0 ? (
-          <GlassCard>
-            <p className="text-sm text-ink-secondary">No models fall into the tight-fit range for this tier.</p>
-          </GlassCard>
+          <p className="mt-4 text-[15px] text-ink-muted">
+            No models fall into the tight-fit range for this tier.
+          </p>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-x-8 md:grid-cols-2">
             {possible.map(({ model, estimate }) => (
-              <GlassCard key={model.id} className="p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-semibold text-ink">{model.name}</p>
-                    <p className="text-xs text-ink-tertiary">
-                      {plainQuantLabel(model.quantization)} · {formatBytes(model.downloadSizeBytes)} · ≈{' '}
-                      {formatBytes(estimate.requiredRamBytes)} RAM
-                    </p>
-                  </div>
-                  <Pill tone="warning">May run</Pill>
+              <div
+                key={model.id}
+                className="flex items-start justify-between gap-3 border-b border-hairline py-4"
+              >
+                <div>
+                  <p className="font-sans text-[15px] font-semibold text-ink">
+                    {model.name}
+                  </p>
+                  <p className="mt-0.5 text-[13px] text-ink-muted">
+                    {plainQuantLabel(model.quantization)} ·{' '}
+                    {formatBytes(model.downloadSizeBytes)} · ≈{' '}
+                    {formatBytes(estimate.requiredRamBytes)} RAM
+                  </p>
                 </div>
-              </GlassCard>
+                <Pill tone="warning">May run</Pill>
+              </div>
             ))}
           </div>
         )}
       </section>
 
+      {/* Not recommended */}
       {tooHeavy.length > 0 && (
-        <section aria-labelledby="fit-heavy">
-          <div className="mb-3 flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-danger" />
-            <h2 id="fit-heavy" className="font-serif text-2xl font-semibold text-ink">
-              Not recommended ({tooHeavy.length})
-            </h2>
-          </div>
-          <GlassCard>
-            <p className="text-sm leading-6 text-ink-secondary">
-              These files exceed the tight memory ceiling for a {tier.label} device and may be closed
-              by Android or fail to load:{' '}
-              {tooHeavy.map((r) => `${r.model.name} (${r.model.quantization})`).join(', ')}.
-            </p>
-          </GlassCard>
+        <section aria-labelledby="fit-heavy" className="border-t border-hairline pt-8">
+          <h2
+            id="fit-heavy"
+            className="font-sans text-[21px] font-bold leading-[27px] text-ink"
+          >
+            Not recommended ({tooHeavy.length})
+          </h2>
+          <p className="mt-3 max-w-[760px] text-[15px] leading-[22px] text-ink-muted">
+            These files exceed the tight memory ceiling for a {tier.label}{' '}
+            device and may be closed by Android or fail to load:{' '}
+            {tooHeavy
+              .map((r) => `${r.model.name} (${r.model.quantization})`)
+              .join(', ')}
+            .
+          </p>
         </section>
       )}
     </div>

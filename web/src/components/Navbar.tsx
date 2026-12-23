@@ -1,11 +1,10 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
-import { APP_NAME, PRIMARY_NAV } from '@/lib/site';
+import { PRIMARY_NAV, PRIMARY_NAV_LEFT, PRIMARY_NAV_RIGHT } from '@/lib/site';
 import { useTheme } from './ThemeProvider';
 
 export function Navbar() {
@@ -14,41 +13,20 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-3 sm:px-6">
+    <header className="sticky top-0 z-50 bg-canvas/95 backdrop-blur-sm">
       <nav
         aria-label="Primary navigation"
-        className="liquid-glass mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full px-3 sm:px-4"
+        className="mx-auto flex h-[84px] max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-20"
       >
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 rounded-full pr-2 font-serif text-lg font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong"
-          onClick={() => setOpen(false)}
-        >
-          <Image
-            src="/brand/icon-512.png"
-            alt="MobiMind AI logo"
-            width={32}
-            height={32}
-            className="h-8 w-8 rounded-[10px]"
-            priority
-          />
-          <span>
-            MobiMind <span className="font-sans text-xs font-bold tracking-wider text-accent-strong">AI</span>
-          </span>
-        </Link>
-
-        <div className="hidden items-center gap-1 lg:flex">
-          {PRIMARY_NAV.filter((item) => item.href !== '/download').map((item) => {
+        {/* Left desktop pills */}
+        <div className="hidden items-center gap-1.5 lg:flex">
+          {PRIMARY_NAV_LEFT.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong ${
-                  active
-                    ? 'bg-accent-soft text-accent-strong'
-                    : 'text-ink-secondary hover:bg-surface-alt/70 hover:text-ink'
-                }`}
+                className={active ? 'nav-pill-active' : 'nav-pill'}
               >
                 {item.label}
               </Link>
@@ -56,22 +34,57 @@ export function Navbar() {
           })}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        {/* Center editorial wordmark */}
+        <Link
+          href="/"
+          onClick={() => setOpen(false)}
+          className="inline-flex items-center gap-2 font-sans text-[15px] font-bold tracking-[0.18em] text-ink uppercase lg:justify-self-center"
+        >
+          <span>MobiMind</span>
+          <span className="font-mono text-[11px] font-normal tracking-[0.12em] text-ink-muted">
+            AI
+          </span>
+        </Link>
+
+        {/* Right pills + controls */}
+        <div className="flex items-center justify-end gap-1.5">
+          <div className="hidden items-center gap-1.5 lg:flex">
+            {PRIMARY_NAV_RIGHT.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={active ? 'nav-pill-active' : 'nav-pill'}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+            <Link
+              href="/download"
+              className={
+                pathname === '/download' ? 'nav-pill-active' : 'nav-pill'
+              }
+            >
+              Download
+            </Link>
+          </div>
+
           <button
             type="button"
             onClick={toggle}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface/60 text-ink transition hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong"
+            aria-label={
+              theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            }
+            className="btn-icon"
           >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {theme === 'dark' ? (
+              <Sun className="h-3.5 w-3.5" />
+            ) : (
+              <Moon className="h-3.5 w-3.5" />
+            )}
           </button>
-
-          <Link
-            href="/download"
-            className="hidden rounded-full bg-accent-strong px-4 py-1.5 text-sm font-semibold text-white transition hover:opacity-92 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong sm:inline-flex"
-          >
-            Download
-          </Link>
 
           <button
             type="button"
@@ -79,19 +92,24 @@ export function Navbar() {
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface/60 text-ink transition hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong lg:hidden"
+            className="btn-icon lg:hidden"
           >
-            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {open ? (
+              <X className="h-3.5 w-3.5" />
+            ) : (
+              <Menu className="h-3.5 w-3.5" />
+            )}
           </button>
         </div>
       </nav>
 
+      {/* Mobile drawer */}
       {open && (
         <div
           id="mobile-nav"
-          className="liquid-glass mx-auto mt-2 max-w-6xl rounded-3xl p-3 lg:hidden"
+          className="border-t border-b border-hairline bg-canvas px-5 py-4 sm:px-10 lg:hidden"
         >
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col divide-y divide-hairline">
             {PRIMARY_NAV.map((item) => {
               const active = pathname === item.href;
               return (
@@ -99,22 +117,28 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className={`rounded-2xl px-4 py-2.5 text-sm font-medium transition ${
+                  className={`flex items-center justify-between py-3 text-[15px] ${
                     active
-                      ? 'bg-accent-soft text-accent-strong'
-                      : 'text-ink hover:bg-surface-alt/70'
+                      ? 'font-semibold text-ink'
+                      : 'font-normal text-ink-muted hover:text-ink'
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  <span aria-hidden="true" className="font-mono text-[11px] text-ink-muted">
+                    →
+                  </span>
                 </Link>
               );
             })}
             <Link
               href="/support"
               onClick={() => setOpen(false)}
-              className="rounded-2xl px-4 py-2.5 text-sm font-medium text-ink-secondary hover:bg-surface-alt/70"
+              className="flex items-center justify-between py-3 text-[15px] text-ink-muted hover:text-ink"
             >
-              Support ({APP_NAME})
+              <span>Support</span>
+              <span aria-hidden="true" className="font-mono text-[11px] text-ink-muted">
+                →
+              </span>
             </Link>
           </div>
         </div>

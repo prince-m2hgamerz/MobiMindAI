@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono, Lora } from 'next/font/google';
-import { AmbientBackdrop } from '@/components/Glass';
+import { Inter, JetBrains_Mono, Source_Serif_4 } from 'next/font/google';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import { ThemeProvider } from '@/components/ThemeProvider';
@@ -9,26 +8,29 @@ import './globals.css';
 
 const inter = Inter({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-inter',
   display: 'swap',
 });
 
-const lora = Lora({
+const sourceSerif4 = Source_Serif_4({
   subsets: ['latin'],
-  variable: '--font-lora',
+  weight: ['400', '500', '600'],
+  variable: '--font-source-serif-4',
   display: 'swap',
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
+  weight: ['400', '500'],
   variable: '--font-jetbrains-mono',
   display: 'swap',
 });
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f2f2f7' },
-    { media: '(prefers-color-scheme: dark)', color: '#060608' },
+    { media: '(prefers-color-scheme: light)', color: '#faf9f5' },
+    { media: '(prefers-color-scheme: dark)', color: '#141413' },
   ],
 };
 
@@ -39,7 +41,7 @@ export const metadata: Metadata = {
     template: `%s | ${APP_NAME}`,
   },
   description:
-    'Download open-weight GGUF AI models once and chat offline on Android using llama.cpp. No ads, no trackers, no cloud AI fallback. Optional encrypted-in-transit Firebase sync.',
+    'Download open-weight GGUF AI models once and chat offline on Android using llama.cpp. No ads, no trackers, no cloud AI fallback. Optional Firebase sync (not end-to-end encrypted).',
   alternates: {
     canonical: '/',
   },
@@ -49,7 +51,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: `${APP_NAME} — Offline AI Chat on Your Phone`,
     description:
-      'Run 39 verified open-weight GGUF models locally on Android with SHA-256 verified downloads and Liquid Glass UI.',
+      'Run 39 verified open-weight GGUF models locally on Android with SHA-256 verified downloads.',
   },
   twitter: {
     card: 'summary_large_image',
@@ -78,7 +80,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${lora.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${sourceSerif4.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
@@ -88,7 +90,6 @@ export default function RootLayout({
           Skip to content
         </a>
         <ThemeProvider>
-          <AmbientBackdrop />
           <Navbar />
           <main id="main-content" className="min-h-[70vh]">
             {children}

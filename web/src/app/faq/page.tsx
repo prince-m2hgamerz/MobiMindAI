@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { GlassCard, PageHeader } from '@/components/Glass';
+import { ChevronDown } from 'lucide-react';
+import { PageHeader } from '@/components/Glass';
 import { SUPPORT_EMAIL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -65,32 +66,39 @@ export default function FaqPage() {
         description="Practical answers drawn directly from MobiMind AI’s implementation, known quirks, and device limits."
       />
 
-      <section className="mx-auto max-w-4xl space-y-3 px-5 sm:px-6">
-        {FAQS.map((item) => (
-          <GlassCard key={item.q} className="p-0">
-            <details className="group p-5 sm:p-6">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-ink">
+      <section className="mx-auto max-w-[1280px] px-5 sm:px-10 lg:px-20">
+        {/* Hairline-ruled faq-row list (740px reading width per design spec) */}
+        <div className="max-w-[740px] border-b border-hairline-strong">
+          {FAQS.map((item) => (
+            <details key={item.q} className="group border-t border-hairline-strong">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 font-sans text-[16px] font-bold leading-[21px] text-ink">
                 <span>{item.q}</span>
-                <span className="shrink-0 text-xl font-normal text-accent-strong transition group-open:rotate-45">
-                  +
-                </span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-ink-muted transition-transform group-open:rotate-180" />
               </summary>
-              <p className="mt-3 text-sm leading-6 text-ink-secondary">{item.a}</p>
+              <p className="pb-5 font-serif text-[17px] leading-[25.5px] text-ink-muted">
+                {item.a}
+              </p>
             </details>
-          </GlassCard>
-        ))}
+          ))}
+        </div>
 
-        <GlassCard className="mt-8 p-6 text-sm text-ink-secondary">
+        <p className="mt-10 max-w-[740px] text-[15px] leading-[22px] text-ink-muted">
           Still stuck? Email{' '}
-          <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-accent-strong hover:underline">
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="font-medium text-ink underline underline-offset-4 hover:opacity-75"
+          >
             {SUPPORT_EMAIL}
           </a>{' '}
           or visit the{' '}
-          <Link href="/support" className="font-semibold text-accent-strong hover:underline">
+          <Link
+            href="/support"
+            className="font-medium text-ink underline underline-offset-4 hover:opacity-75"
+          >
             Support page
           </Link>
           .
-        </GlassCard>
+        </p>
       </section>
     </div>
   );

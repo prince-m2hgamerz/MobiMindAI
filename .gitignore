@@ -61,6 +61,11 @@ android/app/upload-keystore.jks
 **/*service_account*.json
 firebase-debug.log
 
+# Firebase client configs (keep locally for builds; copy from *.example or run firebase apps:sdkconfig)
+/GoogleService-Info.plist
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+
 # Next.js website (/web)
 /web/node_modules/
 /web/.next/

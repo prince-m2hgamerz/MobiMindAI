@@ -22,13 +22,15 @@ MobiMind AI uses a **dedicated Firebase project and its own `(default)` Cloud Fi
 | API key (Android) | stored in `android/app/google-services.json` |
 | API key (iOS) | stored in `ios/Runner/GoogleService-Info.plist` |
 
-Local files wired to this project:
+Local files wired to this project (git-ignored to avoid secret-scanning alerts — redacted templates live alongside as `*.example`):
 
-- `android/app/google-services.json` (generated with `firebase apps:sdkconfig ANDROID`)
-- `ios/Runner/GoogleService-Info.plist` (generated with `firebase apps:sdkconfig IOS`)
+- `android/app/google-services.json` (download with `firebase apps:sdkconfig ANDROID --project mobimind-ai` or copy from `android/app/google-services.json.example`)
+- `ios/Runner/GoogleService-Info.plist` (download with `firebase apps:sdkconfig IOS --project mobimind-ai` or copy from `ios/Runner/GoogleService-Info.plist.example`)
 - `firebase.json`, `.firebaserc` (`default` → `mobimind-ai`)
 - `firebase/firestore.rules`, `firebase/firestore.indexes.json`
 - `lib/application/environment.dart` → `mobiMindFirestoreDatabaseId = '(default)'`
+
+> **API key hardening:** Firebase mobile client API keys identify the project rather than granting admin access, and Firestore is enforced by owner-only security rules. Even so, keep these files out of git, restrict the Android key to package `in.m2hwebsolution.mobimind` + SHA-1 fingerprints and the iOS key to bundle ID `in.m2hwebsolution.mobimind` in **Google Cloud Console → APIs & Services → Credentials**, limit both keys to the Firebase APIs actually used, and enable **Firebase App Check** before wide public rollout.
 
 The app opens Firestore explicitly against that database:
 
