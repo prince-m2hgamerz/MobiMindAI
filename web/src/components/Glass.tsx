@@ -1,6 +1,5 @@
 import Link from 'next/link';
 
-/** No-op kept only if imported externally; the editorial theme uses flat paper surfaces. */
 export function AmbientBackdrop() {
   return null;
 }
@@ -36,10 +35,10 @@ export function RelatedMeta({
     <div className="flex items-center gap-2">
       <span
         aria-hidden="true"
-        className={`inline-flex h-[18px] w-9 shrink-0 items-center justify-center rounded-full border text-[11px] leading-none tracking-[0.12em] ${
+        className={`inline-flex h-[18px] w-9 shrink-0 items-center justify-center rounded-full border text-[11px] leading-none tracking-[0.12em] transition-colors duration-200 ${
           dark
-            ? 'border-hairline-dark bg-control-dark text-on-primary'
-            : 'border-hairline bg-surface-strong text-ink-muted'
+            ? 'border-hairline-dark bg-control-dark text-on-primary group-hover:border-[#52514c]'
+            : 'border-hairline bg-surface-strong text-ink-muted group-hover:border-hairline-strong'
         }`}
       >
         ···
@@ -98,35 +97,54 @@ export function PageHeader({
 }: {
   eyebrow?: string;
   title: string;
-  description: string;
+  description?: string;
   actions?: React.ReactNode;
   statementLead?: string;
   statementRest?: string;
 }) {
   return (
-    <header className="mx-auto max-w-[1280px] px-5 pt-12 pb-10 sm:px-10 lg:px-20 lg:pt-16 lg:pb-14">
+    <header className="mx-auto max-w-[1280px] px-5 pt-10 pb-8 sm:px-10 lg:px-20 lg:pt-14 lg:pb-12">
       {eyebrow && (
-        <div className="mb-4">
+        <div className="hero-enter mb-4" style={{ animationDelay: '40ms' }}>
           <RelatedMeta label={eyebrow} />
         </div>
       )}
       {statementLead && statementRest ? (
-        <h1 className="max-w-4xl text-[30px] leading-[1.24] tracking-[-0.01em] text-ink sm:text-[38px] lg:text-[41px] lg:leading-[51px]">
+        <h1
+          className="hero-enter max-w-4xl text-[30px] leading-[1.24] tracking-[-0.01em] text-ink sm:text-[38px] lg:text-[41px] lg:leading-[51px]"
+          style={{ animationDelay: '100ms' }}
+        >
           <span className="font-sans font-semibold">{statementLead}</span>{' '}
           <span className="font-serif font-normal">{statementRest}</span>
         </h1>
       ) : (
-        <h1 className="max-w-4xl font-sans text-[34px] font-bold leading-[1.1] tracking-[-0.015em] text-ink sm:text-[44px] lg:text-[52px] lg:leading-[56px]">
+        <h1
+          className="hero-enter max-w-4xl font-sans text-[34px] font-bold leading-[1.1] tracking-[-0.015em] text-ink sm:text-[44px] lg:text-[52px] lg:leading-[56px]"
+          style={{ animationDelay: '100ms' }}
+        >
           {title}
         </h1>
       )}
-      <p className="mt-5 max-w-[632px] font-serif text-[19px] font-normal leading-[29px] text-ink-muted sm:text-[21px] sm:leading-[31px]">
-        {description}
-      </p>
-      {actions && (
-        <div className="mt-7 flex flex-wrap items-center gap-3">{actions}</div>
+      {description && (
+        <p
+          className="hero-enter mt-4 max-w-[600px] font-serif text-[18px] font-normal leading-[27px] text-ink-muted sm:text-[20px] sm:leading-[30px]"
+          style={{ animationDelay: '160ms' }}
+        >
+          {description}
+        </p>
       )}
-      <div className="mt-10 border-b border-hairline" />
+      {actions && (
+        <div
+          className="hero-enter mt-6 flex flex-wrap items-center gap-3"
+          style={{ animationDelay: '220ms' }}
+        >
+          {actions}
+        </div>
+      )}
+      <div
+        className="hero-rule-draw mt-9 h-px w-full bg-hairline"
+        style={{ animationDelay: '260ms' }}
+      />
     </header>
   );
 }
@@ -143,11 +161,11 @@ export function BrandButton({
   external?: boolean;
 }) {
   const classes = {
-    primary: 'btn-primary',
-    secondary: 'btn-secondary',
-    light: 'btn-light',
-    graphite: 'btn-graphite',
-    small: 'btn-small',
+    primary: 'btn-primary group',
+    secondary: 'btn-secondary group',
+    light: 'btn-light group',
+    graphite: 'btn-graphite group',
+    small: 'btn-small group',
   }[variant];
 
   if (external) {

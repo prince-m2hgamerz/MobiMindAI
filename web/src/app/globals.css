@@ -72,6 +72,9 @@
   --mm-warning-soft: #f2ece1;
   --mm-danger: #7a2e2e;
   --mm-danger-soft: #f3e8e6;
+
+  /* Editorial motion curve — quiet, poised deceleration (no bounce) */
+  --mm-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
@@ -121,11 +124,185 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Flat editorial container — zero shadow, tone step only */
+/* ============================================================
+   Editorial Motion System (flat, restrained, GPU-composited)
+   ============================================================ */
+@keyframes mm-rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mm-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mm-line-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes mm-mask-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Hero load reveals (pure CSS, zero JS delay) */
+.hero-enter {
+  opacity: 0;
+  animation: mm-rise-in 680ms var(--mm-ease) forwards;
+}
+.hero-enter-fade {
+  opacity: 0;
+  animation: mm-fade-in 640ms var(--mm-ease) forwards;
+}
+.hero-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.hero-line-inner {
+  display: block;
+  opacity: 0;
+  animation: mm-mask-up 780ms var(--mm-ease) forwards;
+}
+.hero-rule-draw {
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: mm-line-draw 780ms var(--mm-ease) forwards;
+}
+
+/* Scroll reveal (toggled by IntersectionObserver) */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 620ms var(--mm-ease),
+    transform 620ms var(--mm-ease);
+  will-change: opacity, transform;
+}
+.reveal-fade {
+  opacity: 0;
+  transition: opacity 580ms var(--mm-ease);
+  will-change: opacity;
+}
+.reveal.is-visible,
+.reveal-fade.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.reveal-rule {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 760ms var(--mm-ease);
+  will-change: transform;
+}
+.reveal-rule.is-visible {
+  transform: scaleX(1);
+}
+
+/* Flat editorial container — zero shadow, tone step + subtle hover shift */
 .paper-card {
   background-color: var(--mm-surface-card);
   color: var(--mm-ink);
   border-radius: 16px;
+  border: 1px solid transparent;
+  transition:
+    transform 320ms var(--mm-ease),
+    border-color 280ms var(--mm-ease),
+    background-color 280ms var(--mm-ease);
+}
+
+.card-interactive:hover {
+  transform: translate3d(0, -3px, 0);
+  border-color: var(--mm-hairline);
+}
+
+/* Hairline row hover sweep (no box, flat editorial ink rule) */
+.ruled-hover {
+  position: relative;
+  border-top: 1px solid var(--mm-hairline);
+  transition: border-color 260ms var(--mm-ease);
+}
+.ruled-hover::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background-color: var(--mm-ink);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 420ms var(--mm-ease);
+}
+.ruled-hover:hover::before {
+  transform: scaleX(1);
+}
+
+.ruled-hover-dark {
+  position: relative;
+  border-top: 1px solid #3d3d3a;
+}
+.ruled-hover-dark::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background-color: #faf9f5;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 420ms var(--mm-ease);
+}
+.ruled-hover-dark:hover::before {
+  transform: scaleX(1);
+}
+
+/* Arrow nudge inside interactive buttons/cards */
+.arrow-shift {
+  transition: transform 240ms var(--mm-ease);
+}
+.group:hover .arrow-shift,
+a:hover > .arrow-shift,
+button:hover > .arrow-shift {
+  transform: translate3d(3px, 0, 0);
+}
+
+/* Screenshot tile hover */
+.shot-img {
+  transition: transform 520ms var(--mm-ease);
+}
+.group:hover .shot-img {
+  transform: scale(1.03);
+}
+
+/* Details accordion subtle content entrance */
+details[open] > .accordion-panel {
+  animation: mm-rise-in 320ms var(--mm-ease) forwards;
 }
 
 /* Editorial controls (36px buttons at 10px radius, 28px pills/tabs at 8px/full) */
@@ -144,10 +321,16 @@ body {
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  transition: opacity 150ms ease;
+  transition:
+    opacity 180ms var(--mm-ease),
+    transform 180ms var(--mm-ease);
 }
 .btn-primary:hover {
-  opacity: 0.88;
+  opacity: 0.86;
+  transform: translate3d(0, -1px, 0);
+}
+.btn-primary:active {
+  transform: scale(0.985);
 }
 
 .btn-secondary {
@@ -165,10 +348,16 @@ body {
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition:
+    border-color 180ms var(--mm-ease),
+    transform 180ms var(--mm-ease);
 }
 .btn-secondary:hover {
   border-color: var(--mm-hairline-strong);
+  transform: translate3d(0, -1px, 0);
+}
+.btn-secondary:active {
+  transform: scale(0.985);
 }
 
 .btn-wide {
@@ -186,7 +375,9 @@ body {
   font-size: 15px;
   font-weight: 500;
   line-height: 1;
-  transition: border-color 150ms ease;
+  transition:
+    border-color 200ms var(--mm-ease),
+    background-color 200ms var(--mm-ease);
 }
 .btn-wide:hover {
   border-color: var(--mm-hairline-strong);
@@ -207,10 +398,16 @@ body {
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  transition: opacity 150ms ease;
+  transition:
+    opacity 180ms var(--mm-ease),
+    transform 180ms var(--mm-ease);
 }
 .btn-light:hover {
   opacity: 0.9;
+  transform: translate3d(0, -1px, 0);
+}
+.btn-light:active {
+  transform: scale(0.985);
 }
 
 .btn-graphite {
@@ -228,10 +425,18 @@ body {
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  transition: background-color 150ms ease;
+  transition:
+    background-color 180ms var(--mm-ease),
+    border-color 180ms var(--mm-ease),
+    transform 180ms var(--mm-ease);
 }
 .btn-graphite:hover {
   background-color: #3d3d3a;
+  border-color: #52514c;
+  transform: translate3d(0, -1px, 0);
+}
+.btn-graphite:active {
+  transform: scale(0.985);
 }
 
 .btn-small {
@@ -249,10 +454,13 @@ body {
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  transition: border-color 150ms ease;
+  transition:
+    border-color 180ms var(--mm-ease),
+    transform 180ms var(--mm-ease);
 }
 .btn-small:hover {
   border-color: var(--mm-hairline-strong);
+  transform: translate3d(0, -1px, 0);
 }
 
 .btn-icon {
@@ -265,11 +473,17 @@ body {
   border: 1px solid var(--mm-surface-strong);
   background-color: var(--mm-surface-card);
   color: var(--mm-nav-pill-text);
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition:
+    border-color 180ms var(--mm-ease),
+    background-color 180ms var(--mm-ease),
+    transform 180ms var(--mm-ease);
 }
 .btn-icon:hover {
   border-color: var(--mm-hairline-strong);
   background-color: var(--mm-surface-strong);
+}
+.btn-icon:active {
+  transform: scale(0.94);
 }
 
 .nav-pill {
@@ -288,11 +502,17 @@ body {
   letter-spacing: 0.01em;
   line-height: 1;
   white-space: nowrap;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition:
+    background-color 180ms var(--mm-ease),
+    border-color 180ms var(--mm-ease),
+    transform 180ms var(--mm-ease);
 }
 .nav-pill:hover {
   background-color: var(--mm-surface-strong);
   border-color: var(--mm-hairline);
+}
+.nav-pill:active {
+  transform: scale(0.97);
 }
 
 .nav-pill-active {
@@ -368,4 +588,41 @@ select:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--mm-ink);
   outline-offset: 2px;
+}
+
+/* Respect accessibility motion preference everywhere */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-enter,
+  .hero-enter-fade,
+  .hero-line-inner,
+  .hero-rule-draw,
+  details[open] > .accordion-panel {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .reveal,
+  .reveal-fade,
+  .reveal-rule {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .card-interactive:hover,
+  .btn-primary:hover,
+  .btn-secondary:hover,
+  .btn-light:hover,
+  .btn-graphite:hover,
+  .btn-small:hover,
+  .group:hover .shot-img,
+  .group:hover .arrow-shift {
+    transform: none !important;
+  }
+  .ruled-hover::before,
+  .ruled-hover-dark::before {
+    transition: none !important;
+  }
 }

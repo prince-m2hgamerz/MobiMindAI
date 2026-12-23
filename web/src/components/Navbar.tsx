@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { PRIMARY_NAV, PRIMARY_NAV_LEFT, PRIMARY_NAV_RIGHT } from '@/lib/site';
+import { ScrollProgress } from './Motion';
 import { useTheme } from './ThemeProvider';
 
 export function Navbar() {
@@ -38,7 +39,7 @@ export function Navbar() {
         <Link
           href="/"
           onClick={() => setOpen(false)}
-          className="inline-flex items-center gap-2 font-sans text-[15px] font-bold tracking-[0.18em] text-ink uppercase lg:justify-self-center"
+          className="inline-flex items-center gap-2 font-sans text-[15px] font-bold tracking-[0.18em] text-ink uppercase transition-opacity hover:opacity-75 lg:justify-self-center"
         >
           <span>MobiMind</span>
           <span className="font-mono text-[11px] font-normal tracking-[0.12em] text-ink-muted">
@@ -80,9 +81,9 @@ export function Navbar() {
             className="btn-icon"
           >
             {theme === 'dark' ? (
-              <Sun className="h-3.5 w-3.5" />
+              <Sun className="h-3.5 w-3.5 transition-transform duration-300 hover:rotate-45" />
             ) : (
-              <Moon className="h-3.5 w-3.5" />
+              <Moon className="h-3.5 w-3.5 transition-transform duration-300 hover:-rotate-12" />
             )}
           </button>
 
@@ -103,11 +104,14 @@ export function Navbar() {
         </div>
       </nav>
 
+      <ScrollProgress />
+
       {/* Mobile drawer */}
       {open && (
         <div
           id="mobile-nav"
-          className="border-t border-b border-hairline bg-canvas px-5 py-4 sm:px-10 lg:hidden"
+          className="hero-enter border-b border-hairline bg-canvas px-5 py-3 sm:px-10 lg:hidden"
+          style={{ animationDuration: '240ms' }}
         >
           <div className="flex flex-col divide-y divide-hairline">
             {PRIMARY_NAV.map((item) => {
@@ -117,14 +121,14 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className={`flex items-center justify-between py-3 text-[15px] ${
+                  className={`group flex items-center justify-between py-3 text-[15px] ${
                     active
                       ? 'font-semibold text-ink'
                       : 'font-normal text-ink-muted hover:text-ink'
                   }`}
                 >
                   <span>{item.label}</span>
-                  <span aria-hidden="true" className="font-mono text-[11px] text-ink-muted">
+                  <span aria-hidden="true" className="arrow-shift font-mono text-[11px] text-ink-muted">
                     →
                   </span>
                 </Link>
@@ -133,10 +137,10 @@ export function Navbar() {
             <Link
               href="/support"
               onClick={() => setOpen(false)}
-              className="flex items-center justify-between py-3 text-[15px] text-ink-muted hover:text-ink"
+              className="group flex items-center justify-between py-3 text-[15px] text-ink-muted hover:text-ink"
             >
               <span>Support</span>
-              <span aria-hidden="true" className="font-mono text-[11px] text-ink-muted">
+              <span aria-hidden="true" className="arrow-shift font-mono text-[11px] text-ink-muted">
                 →
               </span>
             </Link>

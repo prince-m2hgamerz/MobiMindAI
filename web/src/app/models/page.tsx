@@ -16,11 +16,11 @@ export default function ModelsPage() {
   return (
     <div className="pb-12">
       <PageHeader
-        eyebrow="Verified catalog"
-        title="Model Catalog"
-        statementLead={`${catalogModels.length} GGUF files`}
-        statementRest={`across ${families.length} open-weight families, generated directly from the app’s bundled catalog.`}
-        description="Models are never bundled inside the APK — you download only what fits your phone over HTTPS from huggingface.co, verified against SHA-256 before install."
+        eyebrow="Catalog"
+        title="Models"
+        statementLead={`${catalogModels.length} verified files`}
+        statementRest={`across ${families.length} open families.`}
+        description="Downloaded separately over HTTPS from huggingface.co."
       />
 
       <section className="mx-auto max-w-[1280px] px-5 sm:px-10 lg:px-20">

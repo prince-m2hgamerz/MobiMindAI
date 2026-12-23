@@ -16,9 +16,10 @@ import {
   type ModelCategory,
 } from '@/lib/catalog';
 import { Pill, RelatedMeta } from './Glass';
+import { Reveal } from './Motion';
 
 const CATEGORY_OPTIONS: Array<{ value: 'all' | ModelCategory; label: string }> = [
-  { value: 'all', label: 'All sizes' },
+  { value: 'all', label: 'All' },
   { value: 'ultraLightweight', label: `${CATEGORY_LABELS.ultraLightweight} (${CATEGORY_RANGES.ultraLightweight})` },
   { value: 'lightweight', label: `${CATEGORY_LABELS.lightweight} (${CATEGORY_RANGES.lightweight})` },
   { value: 'balanced', label: `${CATEGORY_LABELS.balanced} (${CATEGORY_RANGES.balanced})` },
@@ -99,14 +100,12 @@ export function ModelsCatalogClient({
   const activeCount = viewMode === 'grouped' ? filteredGroups.length : flatVariants.length;
 
   return (
-    <div className="space-y-8">
-      {/* section-count-bar */}
+    <div className="space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-5">
         <p className="mono-count text-ink">
           {activeCount}{' '}
           <span className="text-ink-muted">
-            {viewMode === 'grouped' ? 'base models' : 'gguf files'} · verified{' '}
-            {generatedAt.slice(0, 10)}
+            {viewMode === 'grouped' ? 'models' : 'files'} · {generatedAt.slice(0, 10)}
           </span>
         </p>
 
@@ -121,8 +120,8 @@ export function ModelsCatalogClient({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Enter search…"
-              className="h-[30px] w-full min-w-[210px] rounded-[8px] border border-surface-strong bg-surface-card pl-8 pr-3 text-[13px] text-ink placeholder:text-ink-muted focus:border-hairline-strong focus:outline-none sm:w-[240px]"
+              placeholder="Search…"
+              className="h-[30px] w-full min-w-[200px] rounded-[8px] border border-surface-strong bg-surface-card pl-8 pr-3 text-[13px] text-ink placeholder:text-ink-muted transition-colors focus:border-hairline-strong focus:outline-none sm:w-[220px]"
             />
           </div>
 
@@ -135,7 +134,7 @@ export function ModelsCatalogClient({
             onChange={(e) => setFamily(e.target.value)}
             className="h-[28px] rounded-[8px] border border-surface-strong bg-surface-card px-3 text-[13px] text-ink focus:border-hairline-strong focus:outline-none"
           >
-            <option value="all">All families ({families.length})</option>
+            <option value="all">Families ({families.length})</option>
             {families.map((f) => (
               <option key={f} value={f}>
                 {f}
@@ -152,10 +151,10 @@ export function ModelsCatalogClient({
             onChange={(e) => setRamTierId(e.target.value)}
             className="h-[28px] rounded-[8px] border border-surface-strong bg-surface-card px-3 text-[13px] text-ink focus:border-hairline-strong focus:outline-none"
           >
-            <option value="all">Any phone RAM</option>
+            <option value="all">Any RAM</option>
             {RAM_TIERS.map((t) => (
               <option key={t.id} value={t.id}>
-                Fits {t.label}
+                {t.label}
               </option>
             ))}
           </select>
@@ -166,40 +165,35 @@ export function ModelsCatalogClient({
             onChange={(e) => setViewMode(e.target.value as 'grouped' | 'all')}
             className="h-[28px] rounded-[8px] border border-surface-strong bg-surface-card px-3 text-[13px] text-ink focus:border-hairline-strong focus:outline-none"
           >
-            <option value="grouped">Grouped view ({groups.length})</option>
-            <option value="all">Table view ({totalVariants})</option>
+            <option value="grouped">Grouped ({groups.length})</option>
+            <option value="all">Table ({totalVariants})</option>
           </select>
         </div>
       </div>
 
-      {/* Size filter tabs */}
       <div className="flex flex-wrap gap-2">
-        {CATEGORY_OPTIONS.map((opt) => {
-          const active = category === opt.value;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setCategory(opt.value)}
-              className={active ? 'nav-pill-active' : 'nav-pill'}
-            >
-              {opt.label}
-            </button>
-          );
-        })}
+        {CATEGORY_OPTIONS.map((opt) => (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => setCategory(opt.value)}
+            className={category === opt.value ? 'nav-pill-active' : 'nav-pill'}
+          >
+            {opt.label}
+          </button>
+        ))}
       </div>
 
       {viewMode === 'grouped' ? (
         filteredGroups.length === 0 ? (
           <div className="paper-card p-10 text-center">
             <p className="font-serif text-[17px] text-ink-muted">
-              No models match those filters. Try clearing your search or choosing
-              a larger RAM tier.
+              No models match those filters.
             </p>
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2">
-            {filteredGroups.map((group) => {
+          <div className="grid gap-5 md:grid-cols-2">
+            {filteredGroups.map((group, idx) => {
               const activeId =
                 selectedVariantByName[group.name] ?? group.defaultVariant.id;
               const selected =
@@ -211,185 +205,163 @@ export function ModelsCatalogClient({
                 : null;
 
               return (
-                <article
-                  key={group.name}
-                  className="paper-card flex flex-col p-8"
-                >
-                  <RelatedMeta
-                    label={`${group.family} · ${group.developer}`}
-                    trailing={group.parameterLabel}
-                  />
+                <Reveal key={group.name} delay={(idx % 2) * 60}>
+                  <article className="paper-card card-interactive group flex h-full flex-col p-7">
+                    <RelatedMeta
+                      label={group.family}
+                      trailing={group.parameterLabel}
+                    />
 
-                  <h2 className="mt-5 font-sans text-[21px] font-bold leading-[27px] text-ink">
-                    {group.name}
-                  </h2>
+                    <h2 className="mt-4 font-sans text-[20px] font-bold leading-[26px] text-ink">
+                      {group.name}
+                    </h2>
 
-                  <p className="mt-2 text-[15px] leading-[22px] text-ink-muted">
-                    {group.description}
-                  </p>
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {group.variants.map((v) => {
+                        const plain = plainQuantLabel(v.quantization);
+                        const active = v.id === selected.id;
+                        return (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() =>
+                              setSelectedVariantByName((prev) => ({
+                                ...prev,
+                                [group.name]: v.id,
+                              }))
+                            }
+                            className={`h-[28px] rounded-[8px] border px-3 text-[13px] transition-all duration-150 ${
+                              active
+                                ? 'border-primary bg-primary font-medium text-on-primary'
+                                : 'border-hairline bg-surface-strong text-ink hover:border-hairline-strong'
+                            }`}
+                          >
+                            {plain} · {formatBytes(v.downloadSizeBytes)}
+                          </button>
+                        );
+                      })}
+                    </div>
 
-                  {/* Variant selector pills */}
-                  <div className="mt-5 flex flex-wrap gap-1.5">
-                    {group.variants.map((v) => {
-                      const plain = plainQuantLabel(v.quantization);
-                      const label = `${plain} · ${formatBytes(v.downloadSizeBytes)}`;
-                      const active = v.id === selected.id;
-                      return (
-                        <button
-                          key={v.id}
-                          type="button"
-                          onClick={() =>
-                            setSelectedVariantByName((prev) => ({
-                              ...prev,
-                              [group.name]: v.id,
-                            }))
-                          }
-                          className={`h-[28px] rounded-[8px] border px-3 text-[13px] transition ${
-                            active
-                              ? 'border-primary bg-primary font-medium text-on-primary'
-                              : 'border-hairline bg-surface-strong text-ink hover:border-hairline-strong'
-                          }`}
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Tags */}
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    <Pill>{CATEGORY_LABELS[group.category]}</Pill>
-                    <Pill>{formatContext(selected.contextLength)} context</Pill>
-                    {group.isMultilingual && (
-                      <Pill tone="success">Hindi &amp; multilingual</Pill>
-                    )}
-                    {group.isThinking && <Pill tone="accent">Reasoning</Pill>}
-                    {fit && (
-                      <Pill
-                        tone={
-                          fit.fit === 'recommended'
-                            ? 'success'
-                            : fit.fit === 'possible'
-                              ? 'warning'
-                              : 'danger'
-                        }
-                      >
-                        {fit.fit === 'recommended'
-                          ? 'Runs well'
-                          : fit.fit === 'possible'
-                            ? 'May run'
-                            : 'Too heavy'}
-                      </Pill>
-                    )}
-                  </div>
-
-                  {/* Spec footer */}
-                  <div className="mt-6 flex items-center justify-between border-t border-hairline pt-4 text-[13px] text-ink-muted">
-                    <span className="inline-flex items-center gap-1.5">
-                      <ShieldCheck className="h-3.5 w-3.5 text-ink-muted" />
-                      {group.licenseName}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setExpandedId(isOpen ? null : selected.id)}
-                      className="btn-small"
-                    >
-                      {isOpen ? 'Hide details' : 'SHA-256'}
-                      {isOpen ? (
-                        <ChevronUp className="h-3.5 w-3.5" />
-                      ) : (
-                        <ChevronDown className="h-3.5 w-3.5" />
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      <Pill>{formatContext(selected.contextLength)} ctx</Pill>
+                      {group.isMultilingual && (
+                        <Pill tone="success">Hindi &amp; multilingual</Pill>
                       )}
-                    </button>
-                  </div>
+                      {group.isThinking && <Pill tone="accent">Reasoning</Pill>}
+                      {fit && (
+                        <Pill
+                          tone={
+                            fit.fit === 'recommended'
+                              ? 'success'
+                              : fit.fit === 'possible'
+                                ? 'warning'
+                                : 'danger'
+                          }
+                        >
+                          {fit.fit === 'recommended'
+                            ? 'Runs well'
+                            : fit.fit === 'possible'
+                              ? 'May run'
+                              : 'Too heavy'}
+                        </Pill>
+                      )}
+                    </div>
 
-                  {isOpen && (
-                    <dl className="mt-4 space-y-2 border-t border-hairline pt-4 text-[13px]">
-                      <div className="flex justify-between gap-3">
-                        <dt className="text-ink-muted">Quantization</dt>
-                        <dd className="code-chip">{selected.quantization}</dd>
-                      </div>
-                      <div className="flex justify-between gap-3">
-                        <dt className="text-ink-muted">Architecture</dt>
-                        <dd className="code-chip">{selected.architecture}</dd>
-                      </div>
-                      <div className="flex justify-between gap-3">
-                        <dt className="text-ink-muted">Download size</dt>
-                        <dd className="font-mono text-[12px] text-ink">
-                          {formatBytes(selected.downloadSizeBytes)} (
-                          {selected.downloadSizeBytes.toLocaleString()} B)
-                        </dd>
-                      </div>
-                      <div className="flex flex-col gap-1 pt-1">
-                        <dt className="mono-label text-ink-muted">SHA-256</dt>
-                        <dd className="break-all font-mono text-[11px] leading-[17px] text-ink">
-                          {selected.sha256}
-                        </dd>
-                      </div>
-                      <div className="flex flex-wrap gap-4 pt-2 text-[13px]">
-                        <a
-                          href={selected.repoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-medium text-ink underline underline-offset-4 hover:opacity-75"
-                        >
-                          Hugging Face repo <ExternalLink className="h-3 w-3" />
-                        </a>
-                        <a
-                          href={selected.licenseUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-medium text-ink underline underline-offset-4 hover:opacity-75"
-                        >
-                          License terms <ExternalLink className="h-3 w-3" />
-                        </a>
-                      </div>
-                    </dl>
-                  )}
-                </article>
+                    <div className="mt-auto pt-6">
+                    <div className="flex items-center justify-between border-t border-hairline pt-4 text-[13px] text-ink-muted">
+                      <span className="inline-flex items-center gap-1.5 truncate pr-2">
+                        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+                        <span className="truncate">{group.licenseName}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedId(isOpen ? null : selected.id)}
+                        className="btn-small shrink-0"
+                      >
+                        {isOpen ? 'Hide' : 'SHA-256'}
+                        {isOpen ? (
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                    </div>
+
+                    {isOpen && (
+                      <dl className="accordion-panel mt-4 space-y-2 border-t border-hairline pt-4 text-[13px]">
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-ink-muted">Quant</dt>
+                          <dd className="code-chip">{selected.quantization}</dd>
+                        </div>
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-ink-muted">Arch</dt>
+                          <dd className="code-chip">{selected.architecture}</dd>
+                        </div>
+                        <div className="flex flex-col gap-1 pt-1">
+                          <dt className="mono-label text-ink-muted">SHA-256</dt>
+                          <dd className="break-all font-mono text-[11px] leading-[17px] text-ink">
+                            {selected.sha256}
+                          </dd>
+                        </div>
+                        <div className="flex flex-wrap gap-4 pt-2 text-[13px]">
+                          <a
+                            href={selected.repoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-medium text-ink underline underline-offset-4 hover:opacity-75"
+                          >
+                            Hugging Face <ExternalLink className="h-3 w-3" />
+                          </a>
+                          <a
+                            href={selected.licenseUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-medium text-ink underline underline-offset-4 hover:opacity-75"
+                          >
+                            License <ExternalLink className="h-3 w-3" />
+                          </a>
+                        </div>
+                      </dl>
+                    )}
+                  </article>
+                </Reveal>
               );
             })}
           </div>
         )
       ) : (
-        /* Unboxed hairline-ruled table view */
         <div className="overflow-x-auto border-b border-hairline">
-          <table className="w-full min-w-[760px] text-left">
+          <table className="w-full min-w-[740px] text-left">
             <thead className="border-b border-hairline text-ink-muted">
               <tr className="mono-label">
                 <th className="py-3 pr-4 font-normal">Model</th>
                 <th className="py-3 pr-4 font-normal">Family</th>
-                <th className="py-3 pr-4 font-normal">Tier / Quant</th>
+                <th className="py-3 pr-4 font-normal">Quant</th>
                 <th className="py-3 pr-4 font-normal">Size</th>
-                <th className="py-3 pr-4 font-normal">Context</th>
+                <th className="py-3 pr-4 font-normal">Ctx</th>
                 <th className="py-3 pr-4 font-normal">License</th>
                 <th className="py-3 font-normal">Repo</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-hairline text-[13px]">
               {flatVariants.map((m) => (
-                <tr key={m.id} className="hover:bg-surface-card">
-                  <td className="py-4 pr-4 font-semibold text-ink">
+                <tr key={m.id} className="transition-colors hover:bg-surface-card">
+                  <td className="py-3.5 pr-4 font-semibold text-ink">
                     {m.name}
-                    <div className="mono-label mt-0.5 text-ink-muted">
-                      {m.parameterLabel}
-                    </div>
                   </td>
-                  <td className="py-4 pr-4 text-ink-muted">{m.family}</td>
-                  <td className="py-4 pr-4">
-                    <span className="font-medium text-ink">
-                      {plainQuantLabel(m.quantization)}
-                    </span>{' '}
-                    <code className="code-chip ml-1">{m.quantization}</code>
+                  <td className="py-3.5 pr-4 text-ink-muted">{m.family}</td>
+                  <td className="py-3.5 pr-4">
+                    <code className="code-chip">{m.quantization}</code>
                   </td>
-                  <td className="py-4 pr-4 font-mono text-[12px] text-ink">
+                  <td className="py-3.5 pr-4 font-mono text-[12px] text-ink">
                     {formatBytes(m.downloadSizeBytes)}
                   </td>
-                  <td className="py-4 pr-4 text-ink-muted">
+                  <td className="py-3.5 pr-4 text-ink-muted">
                     {formatContext(m.contextLength)}
                   </td>
-                  <td className="py-4 pr-4 text-ink-muted">{m.licenseName}</td>
-                  <td className="py-4">
+                  <td className="py-3.5 pr-4 text-ink-muted">{m.licenseName}</td>
+                  <td className="py-3.5">
                     <a
                       href={m.repoUrl}
                       target="_blank"
