@@ -37,7 +37,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           {PRIMARY_NAV.filter((item) => item.href !== '/download').map((item) => {
             const active = pathname === item.href;
             return (
@@ -79,7 +79,7 @@ export function Navbar() {
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface/60 text-ink transition hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface/60 text-ink transition hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong lg:hidden"
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -89,7 +89,7 @@ export function Navbar() {
       {open && (
         <div
           id="mobile-nav"
-          className="liquid-glass mx-auto mt-2 max-w-6xl rounded-3xl p-3 md:hidden"
+          className="liquid-glass mx-auto mt-2 max-w-6xl rounded-3xl p-3 lg:hidden"
         >
           <div className="flex flex-col gap-1">
             {PRIMARY_NAV.map((item) => {

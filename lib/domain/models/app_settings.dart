@@ -82,7 +82,7 @@ enum AppThemePreference {
 
 class AppSettings {
   const AppSettings({
-    this.theme = AppThemePreference.system,
+    this.theme = AppThemePreference.light,
     this.onboardingComplete = false,
     this.selectedModelId,
     this.temperature = 0.7,
@@ -229,8 +229,11 @@ class AppSettings {
     String? stringOf(dynamic v) => v is String ? v : null;
 
     final rawPrompt = stringOf(json['systemPrompt'])?.trim();
+    final rawTheme = stringOf(json['theme']);
     return AppSettings(
-      theme: AppThemePreference.fromKey(stringOf(json['theme'])),
+      theme: rawTheme == null
+          ? AppThemePreference.light
+          : AppThemePreference.fromKey(rawTheme),
       onboardingComplete: json['onboardingComplete'] == true,
       selectedModelId: stringOf(json['selectedModelId']),
       temperature: doubleOf(json['temperature'], 0.7).clamp(0.0, 2.0),

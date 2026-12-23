@@ -8,7 +8,7 @@ void main() {
   group('AppSettings JSON', () {
     test('defaults match the documented generation defaults', () {
       const s = AppSettings();
-      expect(s.theme, AppThemePreference.system);
+      expect(s.theme, AppThemePreference.light);
       expect(s.onboardingComplete, isFalse);
       expect(s.selectedModelId, isNull);
       expect(s.temperature, 0.7);
@@ -135,7 +135,7 @@ void main() {
 
     test('fromJson on an empty map returns defaults', () {
       final decoded = AppSettings.fromJson(const {});
-      expect(decoded.theme, AppThemePreference.system);
+      expect(decoded.theme, AppThemePreference.light);
       expect(decoded.maxTokens, 512);
       expect(decoded.systemPrompt, AppSettings.defaultSystemPrompt);
     });
@@ -231,7 +231,7 @@ void main() {
       await db.putSetting('app_settings_v1', '{not valid json');
       final loaded = await repo.load();
       expect(loaded.onboardingComplete, isFalse);
-      expect(loaded.theme, AppThemePreference.system);
+      expect(loaded.theme, AppThemePreference.light);
 
       await db.putSetting('app_settings_v1', '[1,2,3]');
       final notMap = await repo.load();

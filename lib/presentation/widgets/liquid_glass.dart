@@ -351,19 +351,22 @@ class GlassCard extends StatelessWidget {
 
     final card = DecoratedBox(
       decoration: BoxDecoration(
-        color: baseFill,
         borderRadius: br,
-        border: Border.all(color: edgeColor, width: 0.85),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.036),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
+            color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.03),
+            blurRadius: 7,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: br,
+      child: Material(
+        color: baseFill,
+        shape: RoundedRectangleBorder(
+          borderRadius: br,
+          side: BorderSide(color: edgeColor, width: 0.85),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: Padding(padding: padding, child: child),
       ),
     );
@@ -629,12 +632,11 @@ class LiquidGlassTabBar extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 460),
             child: GlassSurface(
               radius: 32,
-              useBlur: true,
-              blur: 14,
+              useBlur: false,
               padding: const EdgeInsets.all(4),
               tintColor: isDark
-                  ? const Color(0xFF18181E).withValues(alpha: 0.72)
-                  : const Color(0xFFFFFFFF).withValues(alpha: 0.74),
+                  ? const Color(0xFF1A1A20).withValues(alpha: 0.88)
+                  : const Color(0xFFFFFFFF).withValues(alpha: 0.90),
               child: SizedBox(
                 height: 54,
                 child: Stack(

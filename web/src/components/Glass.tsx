@@ -72,15 +72,15 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <header className="mx-auto max-w-5xl px-5 pt-28 pb-10 sm:px-6 sm:pt-32">
+    <header className="mx-auto max-w-5xl px-4 pt-24 pb-8 sm:px-6 sm:pt-32 sm:pb-10">
       {eyebrow && <Pill tone="accent">{eyebrow}</Pill>}
-      <h1 className="mt-4 font-serif text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+      <h1 className="mt-4 font-serif text-[2rem] font-semibold leading-[1.12] tracking-tight text-ink sm:text-5xl">
         {title}
       </h1>
-      <p className="mt-4 max-w-2xl text-base leading-7 text-ink-secondary sm:text-lg">
+      <p className="mt-4 max-w-2xl text-sm leading-7 text-ink-secondary sm:text-base lg:text-lg">
         {description}
       </p>
-      {actions && <div className="mt-6 flex flex-wrap gap-3">{actions}</div>}
+      {actions && <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{actions}</div>}
     </header>
   );
 }

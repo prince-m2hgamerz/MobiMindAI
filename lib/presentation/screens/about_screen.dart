@@ -209,7 +209,7 @@ class AboutScreen extends ConsumerWidget {
       body: LiquidGlassBackdrop(
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),

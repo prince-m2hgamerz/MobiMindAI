@@ -82,7 +82,7 @@ class _MobiMindBootstrapState extends State<MobiMindBootstrap> {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
-          themeMode: ThemeMode.system,
+          themeMode: ThemeMode.light,
           home: _lastError == null
               ? const SplashScreen()
               : _StartupErrorScreen(message: _lastError!, onRetry: _retry),

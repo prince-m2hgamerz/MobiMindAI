@@ -252,9 +252,9 @@ class _ModelDetailsScreenState extends ConsumerState<ModelDetailsScreen> {
       body: LiquidGlassBackdrop(
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
-            16,
+            20,
             MediaQuery.paddingOf(context).top + 68,
-            16,
+            20,
             128 + MediaQuery.paddingOf(context).bottom,
           ),
           child: Center(

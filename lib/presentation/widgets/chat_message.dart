@@ -55,13 +55,13 @@ class ChatMessageTile extends StatelessWidget {
     final maxBubble = math.min(580.0, MediaQuery.sizeOf(context).width * 0.84);
     if (message.isError) return _buildError(context);
     const bubbleRadius = BorderRadius.only(
-      topLeft: Radius.circular(22),
-      topRight: Radius.circular(22),
-      bottomLeft: Radius.circular(22),
+      topLeft: Radius.circular(20),
+      topRight: Radius.circular(20),
+      bottomLeft: Radius.circular(20),
       bottomRight: Radius.circular(6),
     );
     return Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: 8),
+      padding: const EdgeInsets.only(top: 12, bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -75,39 +75,40 @@ class ChatMessageTile extends StatelessWidget {
                   end: Alignment.bottomCenter,
                   colors: isDark
                       ? [
-                          const Color(0xFF2C2C34).withValues(alpha: 0.94),
-                          const Color(0xFF23232A).withValues(alpha: 0.94),
+                          const Color(0xFF282830).withValues(alpha: 0.96),
+                          const Color(0xFF202026).withValues(alpha: 0.96),
                         ]
                       : [
-                          const Color(0xFFFFFFFF).withValues(alpha: 0.94),
-                          const Color(0xFFEAEAEF).withValues(alpha: 0.94),
+                          const Color(0xFFFFFFFF).withValues(alpha: 0.96),
+                          const Color(0xFFECECF1).withValues(alpha: 0.96),
                         ],
                 ),
                 border: Border.all(
                   color: isDark
-                      ? Colors.white.withValues(alpha: 0.12)
-                      : Colors.white.withValues(alpha: 0.96),
-                  width: 0.85,
+                      ? Colors.white.withValues(alpha: 0.11)
+                      : Colors.black.withValues(alpha: 0.055),
+                  width: 0.8,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.04),
+                    color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.032),
                     blurRadius: 10,
-                    offset: const Offset(0, 3),
+                    offset: const Offset(0, 2),
                   ),
                 ],
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 17,
-                  vertical: 11.5,
+                  horizontal: 16,
+                  vertical: 11,
                 ),
                 child: SelectionArea(
                   child: Text(
                     message.content,
                     style: context.texts.bodyLarge?.copyWith(
                       fontSize: 15.2,
-                      height: 1.48,
+                      height: 1.46,
+                      letterSpacing: -0.05,
                       color: colors.userBubbleText,
                     ),
                   ),
@@ -217,33 +218,34 @@ class ChatMessageTile extends StatelessWidget {
     final showCursor = isStreaming && content.isNotEmpty && !isThinking;
 
     return Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 16),
+      padding: const EdgeInsets.only(top: 14, bottom: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               BrandMark(
-                size: 21,
+                size: 20,
                 markColor: colors.accent,
                 sparkColor: colors.amber,
               ),
-              const SizedBox(width: 7),
+              const SizedBox(width: 8),
               Text(
                 isLoadingModel
                     ? 'MobiMind · Loading model'
                     : isThinking
                     ? 'MobiMind · Reasoning'
                     : 'MobiMind',
-                style: context.texts.labelSmall?.copyWith(
+                style: context.texts.labelMedium?.copyWith(
+                  fontSize: 12.5,
                   color: colors.inkSecondary,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: 0.1,
+                  letterSpacing: -0.05,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 11),
           if (content.isNotEmpty)
             MarkdownView(
               data: content,
@@ -251,10 +253,10 @@ class ChatMessageTile extends StatelessWidget {
               isStreaming: isStreaming,
               baseStyle: TextStyle(
                 fontFamily: AppTheme.fontSerif,
-                fontSize: 15.8,
+                fontSize: 16.0,
                 fontWeight: FontWeight.w400,
-                height: 1.66,
-                letterSpacing: -0.05,
+                height: 1.68,
+                letterSpacing: -0.08,
                 color: colors.ink,
               ),
             ),

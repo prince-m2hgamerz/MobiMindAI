@@ -97,13 +97,12 @@ class _SideNav extends StatelessWidget {
       width: 256,
       child: GlassSurface(
         radius: 0,
-        useBlur: true,
-        blur: 14,
+        useBlur: false,
         showShadow: false,
         borderWidth: 0,
         tintColor: context.isDark
-            ? const Color(0xFF141418).withValues(alpha: 0.65)
-            : const Color(0xFFFFFFFF).withValues(alpha: 0.54),
+            ? const Color(0xFF141418).withValues(alpha: 0.90)
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.88),
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 18),
         child: SafeArea(
           right: false,

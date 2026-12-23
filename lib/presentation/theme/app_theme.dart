@@ -376,36 +376,36 @@ class AppTheme {
           displayColor: c.ink,
         )
         .copyWith(
-          displayLarge: serif(46, height: 1.05, letterSpacing: -1.0),
-          displayMedium: serif(38, height: 1.08, letterSpacing: -0.8),
-          displaySmall: serif(32, height: 1.1, letterSpacing: -0.6),
-          headlineLarge: serif(28, letterSpacing: -0.5),
-          headlineMedium: serif(24, letterSpacing: -0.4),
-          headlineSmall: serif(20, letterSpacing: -0.2),
-          titleLarge: sans(18, FontWeight.w600, height: 1.3, letterSpacing: -0.1),
-          titleMedium: sans(16, FontWeight.w600, height: 1.3),
-          titleSmall: sans(14, FontWeight.w600, height: 1.3),
-          bodyLarge: sans(16, FontWeight.w400, height: 1.55),
-          bodyMedium: sans(14, FontWeight.w400, height: 1.5),
+          displayLarge: serif(44, height: 1.06, letterSpacing: -1.1),
+          displayMedium: serif(36, height: 1.1, letterSpacing: -0.9),
+          displaySmall: serif(32, height: 1.12, letterSpacing: -0.7),
+          headlineLarge: serif(27, height: 1.16, letterSpacing: -0.55),
+          headlineMedium: serif(23, height: 1.2, letterSpacing: -0.45),
+          headlineSmall: serif(19.5, height: 1.24, letterSpacing: -0.25),
+          titleLarge: sans(18, FontWeight.w600, height: 1.28, letterSpacing: -0.25),
+          titleMedium: sans(15.5, FontWeight.w600, height: 1.3, letterSpacing: -0.15),
+          titleSmall: sans(14, FontWeight.w600, height: 1.3, letterSpacing: -0.1),
+          bodyLarge: sans(15.5, FontWeight.w400, height: 1.56),
+          bodyMedium: sans(14, FontWeight.w400, height: 1.52),
           bodySmall: sans(
-            12.5,
+            12.8,
             FontWeight.w400,
-            height: 1.45,
+            height: 1.44,
             color: c.inkSecondary,
           ),
-          labelLarge: sans(14, FontWeight.w600, height: 1.2, letterSpacing: 0.1),
+          labelLarge: sans(14, FontWeight.w600, height: 1.2, letterSpacing: -0.05),
           labelMedium: sans(
             12.5,
             FontWeight.w500,
             height: 1.2,
-            letterSpacing: 0.1,
+            letterSpacing: 0.05,
             color: c.inkSecondary,
           ),
           labelSmall: sans(
             11.5,
             FontWeight.w500,
             height: 1.2,
-            letterSpacing: 0.3,
+            letterSpacing: 0.25,
             color: c.inkSecondary,
           ),
         );
@@ -484,9 +484,9 @@ class AppTheme {
           disabledForegroundColor: c.inkTertiary,
           minimumSize: const Size(64, 50),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
-          textStyle: sans(14.5, FontWeight.w600, height: 1.2, letterSpacing: -0.05),
+          textStyle: sans(14.5, FontWeight.w600, height: 1.2, letterSpacing: -0.1),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            borderRadius: BorderRadius.circular(16),
           ),
           elevation: 0,
         ),
@@ -498,10 +498,10 @@ class AppTheme {
           disabledForegroundColor: c.inkTertiary,
           minimumSize: const Size(64, 50),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-          textStyle: sans(14.5, FontWeight.w600, height: 1.2, letterSpacing: -0.05),
+          textStyle: sans(14.5, FontWeight.w600, height: 1.2, letterSpacing: -0.1),
           side: BorderSide(color: c.borderStrong),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            borderRadius: BorderRadius.circular(16),
           ),
         ),
       ),
@@ -701,13 +701,14 @@ extension AppThemeContext on BuildContext {
   double get contentMaxWidth => 760;
 }
 
-/// Adds comfortable horizontal padding that scales on wide screens.
+/// Adds comfortable horizontal padding aligned to a crisp 20 px phone margin
+/// (matching Discover) and scaling gracefully on tablets and foldables.
 EdgeInsets pagePadding(BuildContext context, {double vertical = 0}) {
   final width = MediaQuery.sizeOf(context).width;
   final horizontal = width >= 900
       ? 32.0
       : width >= 600
       ? 24.0
-      : 18.0;
+      : 20.0;
   return EdgeInsets.symmetric(horizontal: horizontal, vertical: vertical);
 }

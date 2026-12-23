@@ -132,83 +132,80 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                     pagePadding(context).horizontal / 2,
                     0,
                   ),
-                  child: Row(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Text(
                               'Chat history',
                               style: context.texts.displaySmall?.copyWith(
-                                fontSize: 31,
-                              ),
-                            ),
-                            const SizedBox(height: 5),
-                            Text(
-                              syncOn
-                                  ? 'Saved on your phone and backed up to your account.'
-                                  : 'Saved automatically on your phone. Sign in anytime to back up.',
-                              style: context.texts.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4, right: 6),
-                        child: GlassIconButton(
-                          icon: Icons.edit_square,
-                          tooltip: 'New chat',
-                          size: 38,
-                          iconSize: 18,
-                          onTap: () => context.go('/chat'),
-                        ),
-                      ),
-                      if (conversations.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Material(
-                            color: colors.dangerSoft.withValues(alpha: 0.72),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.pill,
-                              ),
-                              side: BorderSide(
-                                color: colors.danger.withValues(alpha: 0.25),
-                              ),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: InkWell(
-                              onTap: () => _clearAll(conversations.length),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.delete_sweep_outlined,
-                                      size: 16,
-                                      color: colors.danger,
-                                    ),
-                                    const SizedBox(width: 5),
-                                    Text(
-                                      'Clear all',
-                                      style: context.texts.labelMedium
-                                          ?.copyWith(
-                                            color: colors.danger,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                    ),
-                                  ],
-                                ),
+                                fontSize: 34,
                               ),
                             ),
                           ),
-                        ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: GlassIconButton(
+                              icon: Icons.edit_square,
+                              tooltip: 'New chat',
+                              size: 38,
+                              iconSize: 18,
+                              onTap: () => context.go('/chat'),
+                            ),
+                          ),
+                          if (conversations.isNotEmpty)
+                            Material(
+                              color: colors.dangerSoft.withValues(alpha: 0.72),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.pill,
+                                ),
+                                side: BorderSide(
+                                  color: colors.danger.withValues(alpha: 0.25),
+                                ),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onTap: () => _clearAll(conversations.length),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.delete_sweep_outlined,
+                                        size: 16,
+                                        color: colors.danger,
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        'Clear all',
+                                        style: context.texts.labelMedium
+                                            ?.copyWith(
+                                              color: colors.danger,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        syncOn
+                            ? 'Saved on your phone and backed up to your account.'
+                            : 'Saved automatically on your phone. Sign in anytime to back up.',
+                        style: context.texts.bodySmall,
+                      ),
                     ],
                   ),
                 ),

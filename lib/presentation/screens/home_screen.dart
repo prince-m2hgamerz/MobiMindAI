@@ -166,20 +166,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 2,
-                            vertical: 8,
+                            vertical: 10,
                           ),
                           child: Row(
                             children: [
-                              const BrandWordmark(
-                                badgeSize: 32,
-                                fontSize: 20,
-                              ),
-                              const Spacer(),
+                              if (active != null)
+                                Expanded(
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: _SelectedModelChip(
+                                      installed: active,
+                                      fit: activeFit,
+                                      onTap: _openPicker,
+                                    ),
+                                  ),
+                                )
+                              else
+                                const BrandWordmark(
+                                  badgeSize: 32,
+                                  fontSize: 20,
+                                ),
+                              if (active == null) const Spacer(),
+                              const SizedBox(width: 12),
                               _AccountButton(user: user),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 16),
                         if (active != null) ...[
                           const Spacer(flex: 2),
                           FadeTransition(
@@ -191,18 +204,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 children: [
                                   Center(
                                     child: BrandMark(
-                                      size: 46,
+                                      size: 48,
                                       markColor: colors.accent,
                                       sparkColor: colors.amber,
                                     ),
                                   ),
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: 18),
                                   Text(
-                                    _greetingTitle(),
+                                    _greetingTitle(user),
                                     textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                     style: texts.displayMedium?.copyWith(
                                       fontSize: 34,
-                                      height: 1.12,
+                                      height: 1.14,
                                       letterSpacing: -0.9,
                                     ),
                                   ),
@@ -212,21 +227,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                     textAlign: TextAlign.center,
                                     style: texts.bodyMedium?.copyWith(
                                       color: colors.inkSecondary,
+                                      fontSize: 15,
                                       height: 1.45,
                                     ),
                                   ),
-                                  const SizedBox(height: 26),
+                                  const SizedBox(height: 28),
                                   ChatComposer(
                                     controller: _controller,
                                     focusNode: _focusNode,
-                                    hintText: 'How can I help you today?',
+                                    hintText: 'Ask MobiMind anything…',
                                     minLines: 2,
                                     maxLines: 7,
-                                    leading: _SelectedModelChip(
-                                      installed: active,
-                                      fit: activeFit,
-                                      onTap: _openPicker,
-                                    ),
+                                    helperText: 'Private · On-device',
                                     onSend: _send,
                                   ),
                                   if (_sending) ...[
@@ -338,12 +350,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     return 'GOOD EVENING';
   }
 
-  static String _greetingTitle() {
+  static String _greetingTitle(AppUser? user) {
     final hour = DateTime.now().hour;
-    if (hour < 5) return 'Quiet night ahead';
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    final base = hour < 5
+        ? 'Quiet night ahead'
+        : hour < 12
+        ? 'Good morning'
+        : hour < 17
+        ? 'Good afternoon'
+        : 'Good evening';
+    final raw = user?.displayName?.trim() ?? '';
+    if (raw.isEmpty) return base;
+    final first = raw.split(RegExp(r'\s+')).first;
+    if (first.isEmpty || first.contains('@')) return base;
+    return '$base, $first';
   }
 }
 
@@ -449,11 +469,10 @@ class _SelectedModelChip extends StatelessWidget {
               if (installed.quantization.isNotEmpty) ...[
                 const SizedBox(width: 5),
                 Text(
-                  installed.quantization,
+                  plainQuantLabel(installed.quantization),
                   style: context.texts.labelSmall?.copyWith(
-                    fontSize: 10.5,
-                    fontFamily: AppTheme.fontMono,
-                    color: colors.inkTertiary,
+                    fontSize: 11,
+                    color: colors.inkSecondary,
                   ),
                 ),
               ],
@@ -544,29 +563,22 @@ class _SuggestionChips extends StatelessWidget {
 
         Widget tile(({IconData icon, String label, String prompt}) item) {
           return GlassCard(
-            radius: AppRadius.lg,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            radius: AppRadius.pill,
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
             onTap: () => onPick(item.prompt),
             child: Row(
               children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: colors.accentSoft,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(item.icon, size: 17, color: colors.accentStrong),
-                ),
-                const SizedBox(width: 10),
+                Icon(item.icon, size: 17, color: colors.accentStrong),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     item.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: context.texts.titleSmall?.copyWith(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
+                    style: context.texts.labelLarge?.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: colors.ink,
                     ),
                   ),
                 ),
@@ -691,7 +703,7 @@ class _FirstModelCard extends ConsumerWidget {
     final picks = recommended.isNotEmpty ? recommended : distinctTop(ranked);
 
     return AppCard(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -137,7 +137,7 @@ class _InstalledModelsScreenState extends ConsumerState<InstalledModelsScreen> {
                       onSecondaryAction: () => context.push('/compatibility'),
                     )
                   : ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
+                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
                     children: [
                       _SummaryCard(
                         count: installed.length,

@@ -326,7 +326,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   Flexible(
                     child: Text(
                       installedModel != null
-                          ? '$modelName $modelQuant · On-device'
+                          ? '$modelName · On-device'
                           : '$modelName · Not installed',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -493,7 +493,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       );
     }
 
-    final horizontal = pagePadding(context).horizontal / 2 + 4;
+    final horizontal = pagePadding(context).horizontal / 2;
     return Stack(
       children: [
         Center(
@@ -590,7 +590,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     bool isThinking,
   ) {
     final colors = context.colors;
-    const horizontal = 14.0;
+    const horizontal = 20.0;
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(

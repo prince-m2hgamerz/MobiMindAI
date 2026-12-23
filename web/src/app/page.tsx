@@ -6,7 +6,6 @@ import {
   Cpu,
   Download,
   Flag,
-  Layers,
   Lock,
   ShieldCheck,
   Smartphone,
@@ -21,12 +20,37 @@ export const metadata: Metadata = {
     'Run open-weight GGUF AI models locally on Android with llama.cpp, SHA-256 verified downloads, and optional Firebase sync. Zero cloud AI fallback.',
 };
 
-const SCREENSHOT_SLOTS = [
-  { label: 'Home & New Chat', note: 'Hero screen and recommended first model card' },
-  { label: 'Active Chat', note: 'Streaming Markdown reply with Stop & Report button' },
-  { label: 'AI Models', note: 'Grouped cards with Smaller / Balanced / Better chips' },
-  { label: 'Discover', note: '2-column prompt library in Liquid Glass' },
-  { label: 'Device Compatibility', note: 'RAM tier, budgets, and measured tok/s' },
+const APP_SCREENSHOTS = [
+  {
+    src: '/screenshots/home.jpg',
+    alt: 'MobiMind AI Home screen showing the active Gemma 3 model switcher, greeting, composer, and quick prompt pills',
+    label: 'Home & New Chat',
+    note: 'Model picker pill, calm greeting & composer',
+  },
+  {
+    src: '/screenshots/chat.jpg',
+    alt: 'MobiMind AI active chat screen running Gemma 3 1B IT on-device with a drafted email, copy/regenerate/report icons, and token speed stats',
+    label: 'Active Chat',
+    note: 'On-device reply with Report flag & real tok/s',
+  },
+  {
+    src: '/screenshots/models.jpg',
+    alt: 'MobiMind AI Models screen showing grouped Qwen2.5 1.5B and Qwen3 1.7B cards with Smaller, Balanced, Better chips and Hindi multilingual badges',
+    label: 'AI Models',
+    note: 'Grouped variants & Hindi language badges',
+  },
+  {
+    src: '/screenshots/discover.jpg',
+    alt: 'MobiMind AI Discover screen showing a left-aligned 2-column grid of prompt idea cards with category filters',
+    label: 'Discover',
+    note: 'Left-aligned 2-column prompt library',
+  },
+  {
+    src: '/screenshots/history.jpg',
+    alt: 'MobiMind AI Chat History screen showing conversations grouped under Today with search and Clear all control',
+    label: 'Chat History',
+    note: 'Date-grouped local & backed-up history',
+  },
 ];
 
 export default function HomePage() {
@@ -36,20 +60,20 @@ export default function HomePage() {
   return (
     <div className="space-y-20 pb-8">
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-5 pt-28 sm:px-6 sm:pt-36">
+      <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6 sm:pt-32 lg:pt-36">
         <div className="mx-auto max-w-3xl text-center">
           <Pill tone="accent">Android · Offline-first · Open-weight GGUF</Pill>
-          <h1 className="mt-5 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-6xl">
+          <h1 className="mt-5 font-serif text-[2.25rem] font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl">
             Download your AI once.
             <br />
             Chat anywhere.
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-ink-secondary sm:text-lg">
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-ink-secondary sm:text-base lg:text-lg">
             MobiMind AI runs open-weight language models directly on your phone using{' '}
             <strong className="font-semibold text-ink">llama.cpp</strong>. No API keys, no ads,
             no trackers, and no cloud AI fallback. iOS is not available yet.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <BrandButton href="/download">
               <Download className="h-4 w-4" />
               Coming soon on Google Play
@@ -188,39 +212,45 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Screenshots section (honest, no fabricated UI mockups) */}
-      <section className="mx-auto max-w-6xl px-5 sm:px-6">
+      {/* Real Android Screenshots */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6" aria-labelledby="screenshots-heading">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <Pill tone="accent">App screenshots</Pill>
-            <h2 className="mt-3 font-serif text-3xl font-semibold text-ink sm:text-4xl">
-              Real captures pending upload
+            <Pill tone="accent">Real app screenshots</Pill>
+            <h2 id="screenshots-heading" className="mt-3 font-serif text-2xl font-semibold text-ink sm:text-4xl">
+              Captured on a real Android phone
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-secondary">
-              We do not publish fabricated mockups or unredacted personal screenshots. Below are the
-              reserved slots for verified Android captures from the release build.
+              Actual Liquid Glass light-mode captures from MobiMind AI v1.0.0 running Gemma 3 1B IT
+              locally on Android. Swipe horizontally on mobile to view all five screens.
             </p>
           </div>
-          <Link href="/support" className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-strong hover:underline">
-            Questions? Contact support <ArrowRight className="h-4 w-4" />
+          <Link href="/download" className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-strong hover:underline">
+            Android release details <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {SCREENSHOT_SLOTS.map((slot) => (
-            <GlassCard
-              key={slot.label}
-              className="flex aspect-[9/16] flex-col items-center justify-center border-dashed p-5 text-center"
+        <div className="mt-8 -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 md:grid-cols-3 lg:grid-cols-5">
+          {APP_SCREENSHOTS.map((shot) => (
+            <figure
+              key={shot.src}
+              className="glass-card flex w-[76vw] max-w-[260px] shrink-0 snap-center flex-col overflow-hidden rounded-[2rem] p-2 sm:w-auto sm:max-w-none"
             >
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent-strong">
-                <Layers className="h-5 w-5" />
+              <div className="overflow-hidden rounded-[1.55rem] border border-border bg-bg">
+                <Image
+                  src={shot.src}
+                  alt={shot.alt}
+                  width={576}
+                  height={1280}
+                  className="h-auto w-full object-cover"
+                  loading="lazy"
+                />
               </div>
-              <p className="mt-4 text-sm font-semibold text-ink">{slot.label}</p>
-              <p className="mt-1 text-xs leading-5 text-ink-tertiary">{slot.note}</p>
-              <span className="mt-4 rounded-full border border-border bg-surface-alt px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary">
-                Screenshot pending
-              </span>
-            </GlassCard>
+              <figcaption className="px-2 pt-3 pb-1 text-center">
+                <p className="text-sm font-semibold text-ink">{shot.label}</p>
+                <p className="mt-0.5 text-xs leading-4 text-ink-tertiary">{shot.note}</p>
+              </figcaption>
+            </figure>
           ))}
         </div>
       </section>

@@ -3,42 +3,51 @@ import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'liquid_glass.dart';
 
-/// Frosted Liquid Glass wrapper for alert dialogs.
+/// Liquid Glass wrapper for alert dialogs. Respects [GlassEffectsScope] so
+/// low-transparency and overheating devices skip the GPU blur pass.
 Widget _glassDialog({
   required BuildContext context,
   required Widget child,
 }) {
   final isDark = context.isDark;
+  final reduce = GlassEffectsScope.shouldReduce(context);
+  final surface = Container(
+    decoration: BoxDecoration(
+      color: isDark
+          ? const Color(0xFF1E1E24).withValues(alpha: reduce ? 0.98 : 0.90)
+          : const Color(0xFFFFFFFF).withValues(alpha: reduce ? 0.98 : 0.92),
+      borderRadius: BorderRadius.circular(AppRadius.xl),
+      border: Border.all(color: context.glassRimBright, width: 1.0),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: isDark ? 0.44 : 0.12),
+          blurRadius: 22,
+          offset: const Offset(0, 10),
+        ),
+      ],
+    ),
+    child: child,
+  );
   return Dialog(
     backgroundColor: Colors.transparent,
     elevation: 0,
     insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 420),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-          child: Container(
-            decoration: BoxDecoration(
-              color: isDark
-                  ? const Color(0xFF1E1E24).withValues(alpha: 0.88)
-                  : const Color(0xFFFFFFFF).withValues(alpha: 0.88),
+      child: reduce
+          ? ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.xl),
-              border: Border.all(color: context.glassRimBright, width: 1.0),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.14),
-                  blurRadius: 32,
-                  offset: const Offset(0, 14),
-                ),
-              ],
+              child: surface,
+            )
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                child: surface,
+              ),
             ),
-            child: child,
-          ),
-        ),
-      ),
     ),
   );
 }

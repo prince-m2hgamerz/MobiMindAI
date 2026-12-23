@@ -126,8 +126,7 @@ class _ChatComposerState extends State<ChatComposer> {
       child: RepaintBoundary(
         child: GlassSurface(
           radius: 28,
-          useBlur: true,
-          blur: 14,
+          useBlur: false,
           padding: widget.padding,
           tintColor: context.glassFillStrong,
           borderColor: _focused && widget.enabled
@@ -270,15 +269,15 @@ class _ActionButton extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
-          width: 40,
-          height: 40,
+          width: 38,
+          height: 38,
           decoration: BoxDecoration(
             color: background,
             shape: BoxShape.circle,
             boxShadow: onTap != null
                 ? [
                     BoxShadow(
-                      color: background.withValues(alpha: 0.34),
+                      color: background.withValues(alpha: 0.3),
                       blurRadius: 10,
                       offset: const Offset(0, 3),
                     ),

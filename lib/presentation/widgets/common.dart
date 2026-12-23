@@ -44,6 +44,9 @@ class AppCard extends StatelessWidget {
 }
 
 /// Section heading with optional supporting text and trailing action.
+///
+/// Set [eyebrow] to `true` for compact ChatGPT/iOS-style tracked group labels
+/// above inset grouped cards.
 class SectionTitle extends StatelessWidget {
   const SectionTitle({
     super.key,
@@ -51,16 +54,19 @@ class SectionTitle extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.padding = EdgeInsets.zero,
+    this.eyebrow = false,
   });
 
   final String title;
   final String? subtitle;
   final Widget? trailing;
   final EdgeInsetsGeometry padding;
+  final bool eyebrow;
 
   @override
   Widget build(BuildContext context) {
     final texts = context.texts;
+    final colors = context.colors;
     return Padding(
       padding: padding,
       child: Row(
@@ -71,12 +77,19 @@ class SectionTitle extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
-                  style: texts.titleMedium?.copyWith(
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.25,
-                  ),
+                  eyebrow ? title.toUpperCase() : title,
+                  style: eyebrow
+                      ? texts.labelSmall?.copyWith(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.9,
+                          color: colors.inkTertiary,
+                        )
+                      : texts.titleMedium?.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                        ),
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 3),

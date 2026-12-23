@@ -221,7 +221,7 @@ class _ModelDiscoveryScreenState extends ConsumerState<ModelDiscoveryScreen> {
                                     Text(
                                       'AI Models',
                                       style: context.texts.displaySmall
-                                          ?.copyWith(fontSize: 30),
+                                          ?.copyWith(fontSize: 34),
                                     ),
                                     const SizedBox(height: 5),
                                     Text(
@@ -252,7 +252,7 @@ class _ModelDiscoveryScreenState extends ConsumerState<ModelDiscoveryScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 18),
                           _DeviceStrip(
                             device: device,
                             recommended: recommendedCount,

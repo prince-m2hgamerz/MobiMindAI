@@ -91,7 +91,7 @@ class SettingsScreen extends ConsumerWidget {
                           Text(
                             'Settings',
                             style: context.texts.displaySmall?.copyWith(
-                              fontSize: 30,
+                              fontSize: 34,
                             ),
                           ),
                           const SizedBox(height: 5),
@@ -104,11 +104,32 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 20),
 
+                    // Profile summary card (Apple/ChatGPT Settings rhythm)
+                    AppCard(
+                      padding: EdgeInsets.zero,
+                      child: _SettingsRow(
+                        icon: user == null
+                            ? Icons.person_outline_rounded
+                            : Icons.account_circle_outlined,
+                        title: user == null ? 'Offline guest' : user.bestName,
+                        subtitle: user == null
+                            ? 'Optional account · tap to sign in and back up chats'
+                            : '${user.email ?? user.providerLabel} · '
+                                  'Cloud backup ${syncOn ? 'on' : 'off'}',
+                        onTap: () => context.push('/account'),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
                     // -----------------------------------------------------
                     // Appearance
                     // -----------------------------------------------------
-                    const SectionTitle(title: 'Appearance'),
-                    const SizedBox(height: 10),
+                    const SectionTitle(
+                      title: 'Appearance',
+                      eyebrow: true,
+                      padding: EdgeInsets.only(left: 4),
+                    ),
+                    const SizedBox(height: 8),
                     AppCard(
                       padding: const EdgeInsets.all(14),
                       child: Column(
@@ -180,13 +201,17 @@ class SettingsScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 24),
 
                     // -----------------------------------------------------
                     // Generation
                     // -----------------------------------------------------
-                    const SectionTitle(title: 'Generation'),
-                    const SizedBox(height: 10),
+                    const SectionTitle(
+                      title: 'Generation',
+                      eyebrow: true,
+                      padding: EdgeInsets.only(left: 4),
+                    ),
+                    const SizedBox(height: 8),
                     AppCard(
                       padding: EdgeInsets.zero,
                       child: Column(
@@ -208,13 +233,17 @@ class SettingsScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 24),
 
                     // -----------------------------------------------------
                     // Models & storage
                     // -----------------------------------------------------
-                    const SectionTitle(title: 'Models & storage'),
-                    const SizedBox(height: 10),
+                    const SectionTitle(
+                      title: 'Models & storage',
+                      eyebrow: true,
+                      padding: EdgeInsets.only(left: 4),
+                    ),
+                    const SizedBox(height: 8),
                     AppCard(
                       padding: EdgeInsets.zero,
                       child: Column(
@@ -290,36 +319,17 @@ class SettingsScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 22),
-
-                    // -----------------------------------------------------
-                    // Account
-                    // -----------------------------------------------------
-                    const SectionTitle(title: 'Account'),
-                    const SizedBox(height: 10),
-                    AppCard(
-                      padding: EdgeInsets.zero,
-                      child: _SettingsRow(
-                        icon: user == null
-                            ? Icons.person_outline_rounded
-                            : Icons.account_circle_outlined,
-                        title: user == null
-                            ? 'Not signed in'
-                            : user.bestName,
-                        subtitle: user == null
-                            ? 'Optional — sign in only to sync chats across devices'
-                            : '${user.email ?? user.providerLabel} · '
-                                  'Cloud sync ${syncOn ? 'on' : 'off'}',
-                        onTap: () => context.push('/account'),
-                      ),
-                    ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 24),
 
                     // -----------------------------------------------------
                     // Privacy & about
                     // -----------------------------------------------------
-                    const SectionTitle(title: 'Privacy & about'),
-                    const SizedBox(height: 10),
+                    const SectionTitle(
+                      title: 'Privacy & about',
+                      eyebrow: true,
+                      padding: EdgeInsets.only(left: 4),
+                    ),
+                    const SizedBox(height: 8),
                     AppCard(
                       padding: EdgeInsets.zero,
                       child: Column(
