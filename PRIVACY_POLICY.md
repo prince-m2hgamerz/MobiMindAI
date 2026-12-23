@@ -24,13 +24,14 @@ This local data stays on your device unless you enable cloud sync. You can delet
 - No analytics, crash-reporting or advertising SDKs.
 - No advertising identifiers, device fingerprints or location data.
 - No push notifications or Firebase Cloud Messaging tokens.
-- No prompts, replies, chat history or model interactions are sent to us or to any AI service — there is no cloud AI fallback. All inference runs on your device.
+- No prompts, replies, chat history or model interactions are sent to any AI cloud service — there is no cloud AI fallback. All inference runs on your device. Chats are only uploaded if you explicitly enable cloud sync or submit a response report.
 - No contact lists, photos, microphone, camera or other sensitive permissions.
 
 ## 3. When MobiMind uses the internet
 
 - **Model downloads:** when you choose to download a model, the app connects over HTTPS to `huggingface.co`. Hugging Face, as the file host, receives your IP address and standard request headers under its own privacy policy. We do not operate or proxy the download server.
 - **Optional account:** if you sign in, the app connects to Google Firebase services (Firebase Authentication and Cloud Firestore) in the dedicated `mobimind-ai` Firebase project. No other app shares that project or its `(default)` Firestore database.
+- **Optional response reports:** when you tap the flag icon on an AI reply and submit a report, the reason, optional note, model ID, and (only if checked) a short snippet of that reply are sent to the write-only Cloud Firestore `content_reports` inbox so we can review safety issues.
 - **External links:** tapping a license or repository link opens your browser; the destination site's privacy policy applies.
 
 Chatting with an installed model, browsing your history and changing settings work entirely without internet access.
@@ -44,7 +45,7 @@ If you turn on cloud sync, the app writes the following to Cloud Firestore under
 - Profile: display name, email address, photo URL (if any), account creation and last sign-in timestamps, and the sync flag.
 - Conversations and messages: chat title, model identifier, timestamps, message text, role and soft-delete markers.
 
-Security rules restrict every document under `users/{your UID}` so only your authenticated account can read or write it. Sync uses last-write-wins. Installed models, partial downloads and app settings are never uploaded.
+Security rules restrict every document under `users/{your UID}` so only your authenticated account can read or write it. Sync uses last-write-wins. Synced data is encrypted in transit (TLS) and at rest by Google Cloud, **not end-to-end encrypted**. Installed models, partial downloads and app settings are never uploaded.
 
 We do not use account data for advertising, profiling or any purpose other than providing sign-in and sync. Google processes this data as our service provider under the Google Privacy Policy.
 
@@ -53,7 +54,7 @@ We do not use account data for advertising, profiling or any purpose other than 
 - **Local chats:** delete one chat, or all chats from Chat history. Uninstalling the app removes all local data, including downloaded models.
 - **Cloud data:** turn off cloud sync at any time in Account. Turning it off stops uploading and downloading; existing cloud copies stay until you delete them (for example by deleting the account or individual chats while sync is on).
 - **Account deletion:** use **Delete account** in the Account screen. The app deletes your synced Firestore data, deletes the Firebase Authentication account, then clears local chats and sync settings. Installed models remain on the device.
-- If deletion asks you to sign in again, sign out and back in, then retry. You can also request deletion through the developer contact on our Google Play listing.
+- If deletion asks you to sign in again, sign out and back in, then retry. You can also request deletion online at [https://mobimind.m2hwebsolution.in/delete-account](https://mobimind.m2hwebsolution.in/delete-account) or by emailing `help@m2hwebsolution.in`.
 
 ## 6. Sharing and retention
 
@@ -85,4 +86,4 @@ We may update this policy when features change. The updated version will appear 
 
 ## 11. Contact
 
-MobiMind AI is developed by M2H Web Solution. For privacy questions or data deletion requests, reach us through the developer contact details shown on the MobiMind AI Google Play listing or our website.
+MobiMind AI is developed by M2H Web Solution. For privacy questions or data deletion requests, email **help@m2hwebsolution.in** or visit `https://mobimind.m2hwebsolution.in/support`.

@@ -24,6 +24,9 @@ void main() {
       expect(s.syncEnabled, isFalse);
       expect(s.syncUid, isNull);
       expect(s.lastPulledAt, 0);
+      expect(s.wifiOnlyDownloads, isFalse);
+      expect(s.reduceTransparency, isFalse);
+      expect(s.lastMeasuredTps, isNull);
     });
 
     test('round-trips through JSON without losing fields', () {
@@ -44,6 +47,9 @@ void main() {
         syncEnabled: true,
         syncUid: 'uid-1',
         lastPulledAt: 1700000000000,
+        wifiOnlyDownloads: true,
+        reduceTransparency: true,
+        lastMeasuredTps: 14.5,
       );
       final decoded = AppSettings.fromJson(original.toJson());
 
@@ -63,6 +69,9 @@ void main() {
       expect(decoded.syncEnabled, isTrue);
       expect(decoded.syncUid, 'uid-1');
       expect(decoded.lastPulledAt, 1700000000000);
+      expect(decoded.wifiOnlyDownloads, isTrue);
+      expect(decoded.reduceTransparency, isTrue);
+      expect(decoded.lastMeasuredTps, 14.5);
     });
 
     test('fromJson clamps out-of-range values and falls back for bad types', () {

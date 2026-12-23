@@ -396,3 +396,356 @@ class _StaticBadge extends StatelessWidget {
     );
   }
 }
+
+/// Groups multiple quantizations of the same base model under a single card
+/// with plain-language `Smaller` / `Balanced` / `Better` variant chips.
+class ModelGroupCard extends StatefulWidget {
+  const ModelGroupCard({
+    super.key,
+    required this.variants,
+    required this.estimates,
+    required this.installedIds,
+    required this.taskById,
+    required this.onOpenDetails,
+    required this.onDownload,
+    required this.onResume,
+  });
+
+  final List<ModelInfo> variants;
+  final Map<String, MemoryEstimate> estimates;
+  final Set<String> installedIds;
+  final Map<String, DownloadTask> taskById;
+  final ValueChanged<ModelInfo> onOpenDetails;
+  final ValueChanged<ModelInfo> onDownload;
+  final ValueChanged<ModelInfo> onResume;
+
+  @override
+  State<ModelGroupCard> createState() => _ModelGroupCardState();
+}
+
+class _ModelGroupCardState extends State<ModelGroupCard> {
+  late String _selectedId;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedId = _pickInitial().id;
+  }
+
+  @override
+  void didUpdateWidget(covariant ModelGroupCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.variants.any((m) => m.id == _selectedId)) {
+      _selectedId = _pickInitial().id;
+    }
+  }
+
+  ModelInfo _pickInitial() {
+    // Prefer an already-installed or actively downloading variant first.
+    for (final m in widget.variants) {
+      if (widget.installedIds.contains(m.id)) return m;
+    }
+    for (final m in widget.variants) {
+      final t = widget.taskById[m.id];
+      if (t != null && t.status.isActive) return m;
+    }
+    return defaultVariantFor(widget.variants);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final sorted = [...widget.variants]
+      ..sort((a, b) => quantRank(a.quantization).compareTo(quantRank(b.quantization)));
+    final selected = sorted.firstWhere(
+      (m) => m.id == _selectedId,
+      orElse: () => sorted.first,
+    );
+    final fit = widget.estimates[selected.id]?.fit;
+    final installed = widget.installedIds.contains(selected.id);
+    final task = widget.taskById[selected.id];
+    final isActive = task != null && task.status.isActive;
+    final hasPartial =
+        task != null &&
+        (task.status == DownloadStatus.paused ||
+            task.status == DownloadStatus.failed) &&
+        task.receivedBytes > 0;
+    final showBar = task != null && (isActive || hasPartial);
+    final (statusLabel, statusFg, _) = task == null
+        ? ('', colors.inkSecondary, colors.surfaceAlt)
+        : downloadStatusVisual(task.status, colors);
+
+    // Ensure duplicate plain labels (rare) still distinguish nicely with size.
+    final labelCounts = <String, int>{};
+    for (final v in sorted) {
+      final lbl = plainQuantLabel(v.quantization);
+      labelCounts[lbl] = (labelCounts[lbl] ?? 0) + 1;
+    }
+
+    return AppCard(
+      onTap: () => widget.onOpenDetails(selected),
+      padding: const EdgeInsets.all(15),
+      semanticLabel: '${selected.name}, ${fit?.label ?? ''}',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              ModelMonogram(family: selected.family, size: 48),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      selected.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.texts.titleMedium?.copyWith(height: 1.22),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${selected.parameterLabel} · ${formatBytes(selected.downloadSizeBytes)} · '
+                      '${formatContext(selected.contextLength)} ctx',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.texts.bodySmall?.copyWith(
+                        color: colors.inkSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              _trailing(context, selected, installed, task),
+            ],
+          ),
+          if (sorted.length > 1) ...[
+            const SizedBox(height: 11),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final v in sorted)
+                  _VariantChip(
+                    label: (labelCounts[plainQuantLabel(v.quantization)] ?? 0) > 1
+                        ? '${plainQuantLabel(v.quantization)} · ${formatBytes(v.downloadSizeBytes)}'
+                        : plainQuantLabel(v.quantization),
+                    selected: v.id == selected.id,
+                    installed: widget.installedIds.contains(v.id),
+                    onTap: () => setState(() => _selectedId = v.id),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (fit != null) FitBadge(fit: fit),
+              PillTag(
+                label: selected.category.label,
+                dense: true,
+                background: colors.surfaceAlt.withValues(alpha: 0.72),
+                borderColor: colors.border.withValues(alpha: 0.7),
+                foreground: colors.inkSecondary,
+              ),
+              if (supportsMultilingualWell(selected))
+                PillTag(
+                  label: 'Hindi & multilingual',
+                  icon: Icons.translate_rounded,
+                  dense: true,
+                  background: colors.surfaceAlt.withValues(alpha: 0.72),
+                  borderColor: colors.border.withValues(alpha: 0.7),
+                  foreground: colors.inkSecondary,
+                ),
+              if (isThinkingFamily(selected.family))
+                PillTag(
+                  label: 'Reasoning',
+                  icon: Icons.psychology_outlined,
+                  dense: true,
+                  background: colors.accentSoft,
+                  foreground: colors.accentStrong,
+                ),
+              if (installed)
+                PillTag(
+                  label: 'Installed',
+                  icon: Icons.check_rounded,
+                  dense: true,
+                  background: colors.successSoft,
+                  foreground: colors.success,
+                ),
+            ],
+          ),
+          if (showBar) ...[
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: LinearProgressIndicator(
+                value: task.status == DownloadStatus.verifying
+                    ? null
+                    : task.progress.clamp(0.02, 1.0).toDouble(),
+                minHeight: 5,
+                backgroundColor: colors.surfaceAlt,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: statusFg,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    task.status == DownloadStatus.downloading
+                        ? '$statusLabel ${(task.progress * 100).round()}% · ${formatBytes(task.receivedBytes)} of ${formatBytes(task.totalBytes)}'
+                        : '$statusLabel · ${(task.progress * 100).round()}% · ${formatBytes(task.receivedBytes)} of ${formatBytes(task.totalBytes)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.texts.labelSmall?.copyWith(color: statusFg),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _trailing(
+    BuildContext context,
+    ModelInfo model,
+    bool installed,
+    DownloadTask? task,
+  ) {
+    final colors = context.colors;
+    if (installed) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 4, right: 2),
+        child: _StaticBadge(
+          icon: Icons.check_circle_rounded,
+          semanticLabel: 'Installed',
+        ),
+      );
+    }
+    if (task == null || task.status == DownloadStatus.cancelled) {
+      return _RoundAction(
+        icon: Icons.download_rounded,
+        tooltip: 'Download ${model.name} (${formatBytes(model.downloadSizeBytes)})',
+        onTap: () => widget.onDownload(model),
+        filled: true,
+      );
+    }
+    switch (task.status) {
+      case DownloadStatus.queued:
+      case DownloadStatus.downloading:
+      case DownloadStatus.verifying:
+        return SizedBox(
+          width: 42,
+          height: 42,
+          child: Center(
+            child: SizedBox(
+              width: 26,
+              height: 26,
+              child: CircularProgressIndicator(
+                value: task.status == DownloadStatus.verifying
+                    ? null
+                    : (task.progress > 0 ? task.progress : null),
+                strokeWidth: 3,
+                backgroundColor: colors.surfaceAlt,
+              ),
+            ),
+          ),
+        );
+      case DownloadStatus.paused:
+      case DownloadStatus.failed:
+        return _RoundAction(
+          icon: task.status == DownloadStatus.failed
+              ? Icons.refresh_rounded
+              : Icons.play_arrow_rounded,
+          tooltip: task.status == DownloadStatus.failed
+              ? 'Retry download'
+              : 'Resume download',
+          onTap: () => widget.onResume(model),
+          filled: true,
+        );
+      case DownloadStatus.completed:
+        return const Padding(
+          padding: EdgeInsets.only(top: 4, right: 2),
+          child: _StaticBadge(
+            icon: Icons.check_circle_rounded,
+            semanticLabel: 'Installed',
+          ),
+        );
+      case DownloadStatus.cancelled:
+        return _RoundAction(
+          icon: Icons.download_rounded,
+          tooltip: 'Download ${model.name}',
+          onTap: () => widget.onDownload(model),
+          filled: true,
+        );
+    }
+  }
+}
+
+class _VariantChip extends StatelessWidget {
+  const _VariantChip({
+    required this.label,
+    required this.selected,
+    required this.installed,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final bool installed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Material(
+      color: selected ? colors.accentSoft : colors.surfaceAlt.withValues(alpha: 0.72),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        side: BorderSide(
+          color: selected ? colors.accent.withValues(alpha: 0.65) : colors.border,
+          width: selected ? 1.1 : 0.85,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5.5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (installed) ...[
+                Icon(Icons.check_rounded, size: 13, color: colors.success),
+                const SizedBox(width: 4),
+              ],
+              Text(
+                label,
+                style: context.texts.labelSmall?.copyWith(
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? colors.accentStrong : colors.inkSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

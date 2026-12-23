@@ -115,16 +115,22 @@ class DeviceProfile {
   }
 
   /// Maps physical RAM to the published device tiers.
+  ///
+  /// Android reserves ~0.4–0.9 GiB of RAM for kernel/GPU/modem, so a 6 GB
+  /// phone typically reports ~5.1–5.5 GiB to `ActivityManager.MemoryInfo`.
   RamTier get ramTier {
     if (totalRamBytes <= 0) return RamTier.unknown;
     const gib = 1024 * 1024 * 1024;
     final gb = totalRamBytes / gib;
     if (gb < 2.75) return RamTier.gb2;
-    if (gb < 5.5) return RamTier.gb3to4;
-    if (gb < 11) return RamTier.gb6to8;
-    if (gb < 22) return RamTier.gb12to16;
+    if (gb < 4.6) return RamTier.gb3to4;
+    if (gb < 10.5) return RamTier.gb6to8;
+    if (gb < 21.0) return RamTier.gb12to16;
     return RamTier.gb24to32;
   }
+
+  /// True when Android reports moderate or worse thermal throttling (`>= 2`).
+  bool get isOverheating => thermalStatus != null && thermalStatus! >= 2;
 
   String get thermalLabel {
     if (thermalStatus == null) return 'Unavailable';
@@ -141,9 +147,12 @@ class DeviceProfile {
   }
 
   /// Number of decode threads used by the inference worker.
+  /// Drops to at most 2 threads when Android reports thermal throttling.
   int get recommendedThreads {
     if (cpuCores <= 1) return 1;
-    return math.min(4, math.max(1, (cpuCores / 2).ceil()));
+    final base = math.min(4, math.max(1, (cpuCores / 2).ceil()));
+    if (isOverheating) return math.min(2, base);
+    return base;
   }
 
   /// Conservative memory budget used for recommendation checks.

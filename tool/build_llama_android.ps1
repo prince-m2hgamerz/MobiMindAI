@@ -2,7 +2,8 @@ param(
     [string[]]$Abis = @("arm64-v8a", "x86_64"),
     [string]$NdkVersion = "28.2.13676358",
     [int]$Jobs = 8,
-    [switch]$Force
+    [switch]$Force,
+    [switch]$DisableKleidiAI
 )
 
 $ErrorActionPreference = "Stop"
@@ -23,14 +24,17 @@ $jniRoot = Join-Path $root "android\app\src\main\jniLibs"
 
 foreach ($abi in $Abis) {
     $build = Join-Path $root "build\native_llama\$abi"
+    $useKleidi = ($abi -eq "arm64-v8a") -and (-not $DisableKleidiAI)
+    $kleidiFlag = if ($useKleidi) { "-DGGML_CPU_KLEIDIAI=ON" } else { "-DGGML_CPU_KLEIDIAI=OFF" }
     if ($Force -and (Test-Path $build)) { Remove-Item -Recurse -Force $build }
     if (-not (Test-Path (Join-Path $build "build.ninja"))) {
+        Write-Host "Configuring $abi ($kleidiFlag)..."
         & $cmake -G Ninja -S $src -B $build `
             "-DCMAKE_TOOLCHAIN_FILE=$ndk\build\cmake\android.toolchain.cmake" `
             "-DANDROID_ABI=$abi" "-DANDROID_PLATFORM=android-24" "-DANDROID_STL=c++_static" `
             "-DCMAKE_BUILD_TYPE=Release" `
             "-DCMAKE_MAKE_PROGRAM=$ninja" `
-            "-DGGML_OPENMP=OFF" "-DGGML_NATIVE=OFF" "-DGGML_CPU_KLEIDIAI=OFF" "-DGGML_VULKAN=OFF" `
+            "-DGGML_OPENMP=OFF" "-DGGML_NATIVE=OFF" $kleidiFlag "-DGGML_VULKAN=OFF" `
             "-DGGML_LLAMAFILE=ON" "-DGGML_CCACHE=OFF"
         if ($LASTEXITCODE -ne 0) { throw "CMake configure failed for $abi" }
     }

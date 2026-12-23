@@ -284,6 +284,7 @@ class _WorkerRuntime {
       var finalFinishReason = 'error';
       String? finalError;
       String? finalReasoning;
+      var trimmedTurns = 0;
 
       for (var attemptIdx = 0; attemptIdx < maxAttempts; attemptIdx++) {
         final rescueMode = attemptIdx > 0;
@@ -307,6 +308,7 @@ class _WorkerRuntime {
         // Tokenize with the model's own template, trimming oldest turns if needed.
         List<int>? tokens;
         String? tokenizeError;
+        var attemptTrimmed = 0;
         for (var trimAttempt = 0; trimAttempt < 12; trimAttempt++) {
           if (messages.isEmpty) {
             tokenizeError = 'Prompt is empty';
@@ -364,7 +366,9 @@ class _WorkerRuntime {
                 'This conversation is too long for the model\'s context window. Start a new chat or raise context length.';
             break;
           }
+          attemptTrimmed++;
         }
+        trimmedTurns = math.max(trimmedTurns, attemptTrimmed);
 
         if (tokens == null || tokens.isEmpty) {
           if (rescueMode) {
@@ -570,6 +574,7 @@ class _WorkerRuntime {
         'elapsedMs': totalElapsedMs,
         'error': finalError,
         'reasoning': finalReasoning,
+        'trimmedTurns': trimmedTurns,
       });
     } catch (e) {
       _sendError(requestId, 'Generation failed: $e');

@@ -96,8 +96,7 @@ class SettingsScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            'Everything here is stored on this device. '
-                            'Nothing is sent to a server.',
+                            'Settings stay on this device. Chats stay local unless you turn on cloud backup.',
                             style: context.texts.bodySmall,
                           ),
                         ],
@@ -156,6 +155,27 @@ class SettingsScreen extends ConsumerWidget {
                             onChanged: (pref) => ref
                                 .read(settingsProvider.notifier)
                                 .setTheme(pref),
+                          ),
+                          const SizedBox(height: 12),
+                          Divider(height: 1, color: colors.border),
+                          Material(
+                            type: MaterialType.transparency,
+                            child: SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              value: settings.reduceTransparency,
+                              activeThumbColor: colors.accent,
+                              title: Text(
+                                'Reduce transparency',
+                                style: context.texts.titleSmall,
+                              ),
+                              subtitle: Text(
+                                'Disable blur effects for clearer contrast and cooler performance.',
+                                style: context.texts.bodySmall,
+                              ),
+                              onChanged: (value) => ref
+                                  .read(settingsProvider.notifier)
+                                  .setReduceTransparency(value),
+                            ),
                           ),
                         ],
                       ),
@@ -240,6 +260,33 @@ class SettingsScreen extends ConsumerWidget {
                             subtitle: 'RAM tier, memory budget and model fit estimates',
                             onTap: () => context.push('/compatibility'),
                           ),
+                          Divider(height: 1, indent: 62, color: colors.border),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 4, 8, 4),
+                            child: Material(
+                              type: MaterialType.transparency,
+                              child: SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                secondary: const IconTile(
+                                  icon: Icons.wifi_rounded,
+                                  size: 38,
+                                ),
+                                value: settings.wifiOnlyDownloads,
+                                activeThumbColor: colors.accent,
+                                title: Text(
+                                  'Download on Wi-Fi only',
+                                  style: context.texts.titleSmall,
+                                ),
+                                subtitle: Text(
+                                  'Protect mobile data when fetching large model files.',
+                                  style: context.texts.bodySmall,
+                                ),
+                                onChanged: (value) => ref
+                                    .read(settingsProvider.notifier)
+                                    .setWifiOnlyDownloads(value),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -305,7 +352,9 @@ class SettingsScreen extends ConsumerWidget {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            'No analytics · No ads · No trackers · Runs on your device',
+                            syncOn
+                                ? 'No analytics · No ads · Cloud backup active'
+                                : 'No analytics · No ads · Chats stay on this device',
                             textAlign: TextAlign.center,
                             style: context.texts.labelSmall?.copyWith(
                               color: colors.inkTertiary,

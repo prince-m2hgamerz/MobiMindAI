@@ -107,3 +107,105 @@ bool isThinkingFamily(String family) {
   final key = family.trim().toLowerCase();
   return key == 'qwen3' || key == 'smollm3';
 }
+
+/// Plain-language label for quantization codes shown on cards and pickers.
+/// Raw codes like `Q4_K_M` stay under Advanced / Specifications.
+String plainQuantLabel(String quant) {
+  final q = quant.trim().toUpperCase();
+  if (q.startsWith('Q2') || q.startsWith('IQ2')) return 'Tiny';
+  if (q == 'Q4_0' || q.startsWith('Q3') || q.startsWith('IQ3')) return 'Smaller';
+  if (q.startsWith('Q4_K')) return 'Balanced';
+  if (q.startsWith('Q5') || q.startsWith('Q6') || q.startsWith('Q8') || q == 'F16') {
+    return 'Better';
+  }
+  return quant;
+}
+
+/// Sort key for ordering variants from lightest to highest quality.
+int quantRank(String quant) {
+  final q = quant.trim().toUpperCase();
+  if (q.startsWith('Q2') || q.startsWith('IQ2')) return 0;
+  if (q.startsWith('Q3') || q.startsWith('IQ3')) return 1;
+  if (q == 'Q4_0') return 2;
+  if (q.startsWith('Q4_K')) return 3;
+  if (q.startsWith('Q5')) return 4;
+  if (q.startsWith('Q6')) return 5;
+  if (q.startsWith('Q8')) return 6;
+  return 7;
+}
+
+/// Picks the best default variant inside a grouped base model (`Q4_K_M` preferred).
+ModelInfo defaultVariantFor(List<ModelInfo> variants) {
+  for (final v in variants) {
+    if (v.quantization.toUpperCase() == 'Q4_K_M') return v;
+  }
+  for (final v in variants) {
+    if (plainQuantLabel(v.quantization) == 'Balanced') return v;
+  }
+  final sorted = [...variants]
+    ..sort((a, b) => a.downloadSizeBytes.compareTo(b.downloadSizeBytes));
+  return sorted[sorted.length ~/ 2];
+}
+
+/// Heuristic quality score used alongside device fit so recommendations prefer
+/// genuinely capable models (e.g. Qwen2.5 1.5B, Gemma 3 1B, Llama 3.2 1B) over
+/// tiny 135M models whenever the device has room.
+int modelQualityScore(ModelInfo model) {
+  final family = model.family.trim().toLowerCase();
+  final name = model.name.trim().toLowerCase();
+  final quant = model.quantization.trim().toUpperCase();
+  var score = 0;
+
+  if (name.contains('1.5b') || name.contains('1.7b') || name.contains('2b')) {
+    score += 70;
+  } else if (name.contains('3b') || name.contains('4b')) {
+    score += 80;
+  } else if (name.contains('1b') || name.contains('1.1b')) {
+    score += 55;
+  } else if (name.contains('0.5b') || name.contains('0.6b')) {
+    score += 36;
+  } else if (name.contains('360m')) {
+    score += 22;
+  } else if (name.contains('135m')) {
+    score += 5;
+  } else {
+    score += 30;
+  }
+
+  // Prefer reliable direct-answer instruction families for first-time users.
+  if (family == 'qwen2.5') score += 20;
+  if (family == 'gemma 3') score += 19;
+  if (family == 'llama 3.2') score += 16;
+  if (family == 'gemma 2') score += 12;
+  if (family == 'smollm2') score += 6;
+  if (family == 'qwen3' || family == 'smollm3') score += 8;
+  if (family == 'tinyllama') score += 2;
+
+  // Prefer Balanced 4-bit K-quant over tiny 2-bit or oversized 8-bit.
+  if (quant == 'Q4_K_M') score += 10;
+  if (quant == 'Q4_0') score += 6;
+  if (quant == 'Q2_K') score -= 18;
+  return score;
+}
+
+/// True when a model family offers decent Hindi / broad multilingual support.
+bool supportsMultilingualWell(ModelInfo model) {
+  final family = model.family.trim().toLowerCase();
+  final joined = model.languages.join(' ').toLowerCase();
+  return family == 'gemma 3' ||
+      family == 'qwen2.5' ||
+      family == 'qwen3' ||
+      joined.contains('140+') ||
+      joined.contains('hindi') ||
+      joined.contains('29+');
+}
+
+/// Clear language guidance for Hindi and other non-English users.
+String languageGuidance(ModelInfo model) {
+  if (supportsMultilingualWell(model)) {
+    return 'Handles English well and supports Hindi and other major languages. '
+        'Quality is strongest in English and simpler in other scripts on small phone models.';
+  }
+  return 'Primarily tuned for English. Replies in Hindi or other non-English languages '
+      'may be weak or inaccurate — consider Gemma 3 or Qwen2.5 for better multilingual results.';
+}

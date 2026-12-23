@@ -28,10 +28,10 @@
 > MobiMind AI runs open-weight language models directly on your phone — no cloud, no API keys, no account required. Install a model over Wi-Fi once, then chat on a plane, on a hike, or with mobile data switched off.
 >
 > **100% on-device intelligence**
-> Every reply is generated locally on your phone's CPU by llama.cpp. Your prompts and conversations never leave the device, and there is no cloud AI fallback.
+> Every reply is generated locally on your phone's CPU by llama.cpp with no cloud AI fallback. Chats stay on your device unless you explicitly turn on optional cloud backup or submit a response report.
 >
 > **Choose a model that fits your phone**
-> Browse 39 verified open-weight models across four size categories — from ultra-lightweight 135M models for 2 GB phones to 4B-class models for flagship devices. Each listing shows exact download size, quantization (Q4/Q5/Q8), context length, license and an honest memory-use estimate based on your device's real RAM.
+> Browse 39 verified open-weight models grouped under plain Smaller, Balanced, and Better choices — from ultra-lightweight 135M models for 2 GB phones to 4B-class models for flagship devices. Each listing shows download size, language guidance (including Hindi & multilingual support), license and an honest memory-use estimate based on your device's real RAM. Technical quantization codes stay tucked under Advanced details.
 >
 > **Downloads you can trust**
 > Models come only from allowlisted Hugging Face repositories over HTTPS, with resume support, pause/cancel/retry, free-space checks and SHA-256 verification before a model is ever loaded.
@@ -85,7 +85,7 @@ Screenshot captions to use while capturing: "Chat offline — no internet needed
    - Declare no foreground service or background download requirement beyond standard network use.
 5. Store listing: copy from above, icon `docs/store_assets/play_store_icon_512.png`, feature graphic `docs/store_assets/play_store_feature_graphic.png`, real screenshots.
 6. Firebase Auth & Google Sign-In are already configured on `mobimind-ai` (see `docs/FIREBASE_SETUP.md`). Before production, confirm both **Email/Password** and **Google** providers are enabled and add the **Play App Signing** SHA-1 and SHA-256 to `mobimind-ai` after your first AAB upload. If Auth is unavailable on a device, the app still works offline-first via **Continue offline**.
-7. Generative AI policy compliance: in-app AI disclaimer shown beneath the chat composer and on About / Model details screens; honest limitations and issue-reporting note included on the About screen.
+7. Generative AI policy compliance: in-app AI disclaimer beneath the chat composer, on-device safety filter for severe restricted content, and an in-app **Report response** button (reason picker + optional note + snippet opt-in) on every AI reply submitting to Firestore `/content_reports` without leaving the app.
 8. Roll out to internal testers, run the manual checklist in `docs/TESTING.md`, then promote.
 
 ## Release checklist (quick)

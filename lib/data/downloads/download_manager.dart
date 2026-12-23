@@ -44,6 +44,8 @@ class DownloadManager {
     required List<ModelInfo> catalog,
     required Directory rootDirectory,
     this._freeStorageBytes,
+    this._isWifiOnlyEnabled,
+    this._isUnmeteredConnection,
     Dio? dio,
     int maxConcurrent = 2,
   }) : _root = rootDirectory,
@@ -66,6 +68,8 @@ class DownloadManager {
   final Directory _root;
   final Map<String, ModelInfo> _catalog;
   final Future<int> Function()? _freeStorageBytes;
+  final Future<bool> Function()? _isWifiOnlyEnabled;
+  final Future<bool> Function()? _isUnmeteredConnection;
   final Dio _dio;
   final int _maxConcurrent;
 
@@ -147,6 +151,7 @@ class DownloadManager {
     if (await _db.getInstalledModel(modelId) != null) {
       throw DownloadException('${model.displayName} is already installed.');
     }
+    await _ensureNetworkAllowed();
     final existing = _tasks[modelId];
     if (existing != null) {
       if (existing.status.isActive) return;
@@ -206,6 +211,7 @@ class DownloadManager {
       return;
     }
     if (task.status.isActive) return;
+    await _ensureNetworkAllowed();
     final updated = task.copyWith(
       status: DownloadStatus.queued,
       clearError: true,
@@ -609,6 +615,20 @@ class DownloadManager {
       return await callback();
     } catch (_) {
       return -1;
+    }
+  }
+
+  Future<void> _ensureNetworkAllowed() async {
+    final wifiOnlyCheck = _isWifiOnlyEnabled;
+    final connCheck = _isUnmeteredConnection;
+    if (wifiOnlyCheck == null || connCheck == null) return;
+    final wifiOnly = await wifiOnlyCheck();
+    if (!wifiOnly) return;
+    final unmetered = await connCheck();
+    if (!unmetered) {
+      throw DownloadException(
+        'Wi-Fi-only downloads is turned on. Connect to Wi-Fi, or turn off Wi-Fi-only in Downloads.',
+      );
     }
   }
 

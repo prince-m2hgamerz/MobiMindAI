@@ -156,8 +156,22 @@ class _DeviceCompatibilityScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _DeviceCard(device: device),
+                    _DeviceCard(
+                      device: device,
+                      lastMeasuredTps: settings.lastMeasuredTps,
+                    ),
                     const SizedBox(height: 14),
+                    if (device.isOverheating)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 14),
+                        child: InfoBanner(
+                          tone: BannerTone.warning,
+                          icon: Icons.thermostat_rounded,
+                          message:
+                              'Android reports thermal throttling right now. MobiMind automatically '
+                              'caps CPU threads at 2 and disables blur effects to help your phone cool down.',
+                        ),
+                      ),
                     if (!supported)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 14),
@@ -226,9 +240,10 @@ class _DeviceCompatibilityScreenState
 }
 
 class _DeviceCard extends StatelessWidget {
-  const _DeviceCard({required this.device});
+  const _DeviceCard({required this.device, this.lastMeasuredTps});
 
   final DeviceProfile device;
+  final double? lastMeasuredTps;
 
   @override
   Widget build(BuildContext context) {
@@ -329,6 +344,12 @@ class _DeviceCard extends StatelessWidget {
             ),
             DetailRow(label: 'ABI', value: device.abiList.join(', ').isEmpty ? device.abi : device.abiList.join(', ')),
             DetailRow(label: 'Thermal status', value: device.thermalLabel),
+            DetailRow(
+              label: 'Measured speed',
+              value: lastMeasuredTps != null
+                  ? '${lastMeasuredTps!.toStringAsFixed(1)} tokens/sec (from your latest chat reply)'
+                  : 'Not measured yet — updates after your first chat reply',
+            ),
             if (device.glEsVersion != null && device.glEsVersion!.isNotEmpty)
               DetailRow(label: 'OpenGL ES', value: device.glEsVersion!),
           ],

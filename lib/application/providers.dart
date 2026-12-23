@@ -124,6 +124,17 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setLastPulledAt(int value) =>
       update((s) => s.copyWith(lastPulledAt: value));
 
+  Future<void> setWifiOnlyDownloads(bool value) =>
+      update((s) => s.copyWith(wifiOnlyDownloads: value));
+
+  Future<void> setReduceTransparency(bool value) =>
+      update((s) => s.copyWith(reduceTransparency: value));
+
+  Future<void> recordMeasuredTps(double tps) {
+    if (!tps.isFinite || tps <= 0) return Future.value();
+    return update((s) => s.copyWith(lastMeasuredTps: tps));
+  }
+
   Future<void> clearSyncState() => update(
     (s) => s.copyWith(
       syncEnabled: false,

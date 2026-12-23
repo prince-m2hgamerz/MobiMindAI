@@ -3,15 +3,110 @@ rules_version = '2';
 // =============================================================================
 // Cloud Firestore Security Rules - MobiMind AI (project: mobimind-ai)
 // =============================================================================
-// Every client document lives under /users/{userId} and is owner-only:
-//   /users/{uid}                                  profile
-//   /users/{uid}/conversations/{conversationId}   chat metadata
-//   /users/{uid}/conversations/{cid}/messages/{mid}
-// Model weights are downloaded from allowlisted HTTPS hosts and never stored
-// in Firestore. Everything outside /users/{userId} is denied by default.
+// Assumed Data Model:
+//
+// 1. User-owned data under /users/{userId} (owner-only):
+//    - /users/{uid}                                  profile
+//        Fields: displayName, email, photoURL, createdAt, lastLoginAt, syncEnabled
+//    - /users/{uid}/conversations/{conversationId}   chat metadata
+//    - /users/{uid}/conversations/{cid}/messages/{mid}
+//    Model weights are downloaded from allowlisted HTTPS hosts and never stored
+//    in Firestore.
+//
+// 2. Collection: content_reports (write-only moderation inbox)
+//    Document ID: {reportId} (client-generated UUID, 1..80 chars, matches `id`)
+//    Access: Client read/update/delete denied; Admin SDK / Console only.
+//            Create allowed for both signed-in and signed-out clients with
+//            strict schema, size, enum, excerpt-consistency, and uid checks.
+//    Fields (all required, no extras allowed):
+//      - id: string (1..80, must equal reportId)
+//      - reason: string (enum of 6 allowed report reasons)
+//      - note: string (0..500)
+//      - modelId: string (1..120)
+//      - modelName: string (0..120)
+//      - includeExcerpt: bool
+//      - responseExcerpt: string (0..1200; must be empty when includeExcerpt == false)
+//      - userPromptExcerpt: string (0..500; must be empty when includeExcerpt == false)
+//      - appVersion: string (1..40)
+//      - platform: string (1..20)
+//      - createdAtMs: int (> 0)
+//      - uid: null (when signed out) | request.auth.uid (when signed in)
+//
+// Everything outside /users/{userId} and /content_reports/{reportId} is denied
+// by default.
 // =============================================================================
 service cloud.firestore {
   match /databases/{database}/documents {
+    // =========================================================================
+    // Helper Functions
+    // =========================================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function isValidStringLength(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    // =========================================================================
+    // Domain Validators
+    // =========================================================================
+    function isValidContentReport(data, reportId) {
+      let allowedFields = [
+        'id',
+        'reason',
+        'note',
+        'modelId',
+        'modelName',
+        'includeExcerpt',
+        'responseExcerpt',
+        'userPromptExcerpt',
+        'appVersion',
+        'platform',
+        'createdAtMs',
+        'uid'
+      ];
+      let validReasons = [
+        'Harmful or unsafe content',
+        'Hate or harassment',
+        'Sexual or violent content',
+        'Self-harm or dangerous advice',
+        'Inaccurate or misleading',
+        'Other'
+      ];
+
+      return hasOnlyAllowedFields(data, allowedFields)
+        && hasRequiredFields(data, allowedFields)
+        && isValidStringLength(data.id, 1, 80)
+        && data.id == reportId
+        && data.reason is string
+        && data.reason in validReasons
+        && isValidStringLength(data.note, 0, 500)
+        && isValidStringLength(data.modelId, 1, 120)
+        && isValidStringLength(data.modelName, 0, 120)
+        && data.includeExcerpt is bool
+        && isValidStringLength(data.responseExcerpt, 0, 1200)
+        && (data.includeExcerpt == true || data.responseExcerpt.size() == 0)
+        && isValidStringLength(data.userPromptExcerpt, 0, 500)
+        && (data.includeExcerpt == true || data.userPromptExcerpt.size() == 0)
+        && isValidStringLength(data.appVersion, 1, 40)
+        && isValidStringLength(data.platform, 1, 20)
+        && data.createdAtMs is int
+        && data.createdAtMs > 0
+        && (
+          (!isAuthenticated() && data.uid == null)
+          || (isAuthenticated() && data.uid == request.auth.uid)
+        );
+    }
+
     match /users/{userId} {
       function isOwner() {
         return request.auth != null && request.auth.uid == userId;
@@ -34,6 +129,13 @@ service cloud.firestore {
       match /{document=**} {
         allow read, create, update, delete: if isOwner();
       }
+    }
+
+    // Write-only in-app AI content report inbox (Google Play GenAI policy).
+    // Read, update, and delete are restricted to Firebase Console / Admin SDK.
+    match /content_reports/{reportId} {
+      allow read, update, delete: if false;
+      allow create: if isValidContentReport(request.resource.data, reportId);
     }
 
     // Default deny-all fallback for every other path.

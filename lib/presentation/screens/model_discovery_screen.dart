@@ -143,23 +143,45 @@ class _ModelDiscoveryScreenState extends ConsumerState<ModelDiscoveryScreen> {
           m.family.toLowerCase().contains(query) ||
           m.developer.toLowerCase().contains(query) ||
           m.quantization.toLowerCase().contains(query) ||
+          plainQuantLabel(m.quantization).toLowerCase().contains(query) ||
+          m.languages.any((l) => l.toLowerCase().contains(query)) ||
+          (query.contains('hindi') && supportsMultilingualWell(m)) ||
           m.capabilities.any((c) => c.toLowerCase().contains(query));
     }).toList();
 
-    filtered.sort((a, b) {
+    // Group quantizations under one card per base model.
+    final groupedMap = <String, List<ModelInfo>>{};
+    for (final m in filtered) {
+      groupedMap.putIfAbsent(m.name, () => []).add(m);
+    }
+    final groups = groupedMap.values.toList();
+    FitLevel bestFitIn(List<ModelInfo> list) {
+      var best = FitLevel.notRecommended;
+      for (final m in list) {
+        final f = estimates[m.id]!.fit;
+        if (_rank(f) < _rank(best)) best = f;
+      }
+      return best;
+    }
+
+    groups.sort((a, b) {
+      final repA = defaultVariantFor(a);
+      final repB = defaultVariantFor(b);
       switch (_sort) {
         case _SortMode.bestFit:
-          final byFit = _rank(estimates[a.id]!.fit).compareTo(
-            _rank(estimates[b.id]!.fit),
-          );
+          final byFit = _rank(bestFitIn(a)).compareTo(_rank(bestFitIn(b)));
           if (byFit != 0) return byFit;
-          final byCategory = a.category.index.compareTo(b.category.index);
-          if (byCategory != 0) return byCategory;
-          return a.downloadSizeBytes.compareTo(b.downloadSizeBytes);
+          final byQuality = modelQualityScore(repB).compareTo(
+            modelQualityScore(repA),
+          );
+          if (byQuality != 0) return byQuality;
+          return repA.downloadSizeBytes.compareTo(repB.downloadSizeBytes);
         case _SortMode.smallest:
-          return a.downloadSizeBytes.compareTo(b.downloadSizeBytes);
+          final minA = a.map((m) => m.downloadSizeBytes).reduce((x, y) => x < y ? x : y);
+          final minB = b.map((m) => m.downloadSizeBytes).reduce((x, y) => x < y ? x : y);
+          return minA.compareTo(minB);
         case _SortMode.alphabetical:
-          return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+          return repA.name.toLowerCase().compareTo(repB.name.toLowerCase());
       }
     });
 
@@ -396,7 +418,7 @@ class _ModelDiscoveryScreenState extends ConsumerState<ModelDiscoveryScreen> {
                           Row(
                             children: [
                               Text(
-                                '${filtered.length} ${pluralize(filtered.length, 'model')}',
+                                '${groups.length} ${pluralize(groups.length, 'model')}',
                                 style: context.texts.labelSmall?.copyWith(
                                   color: colors.inkTertiary,
                                   letterSpacing: 0.3,
@@ -418,7 +440,7 @@ class _ModelDiscoveryScreenState extends ConsumerState<ModelDiscoveryScreen> {
                       ),
                     ),
                   ),
-                  if (filtered.isEmpty)
+                  if (groups.isEmpty)
                     SliverPadding(
                       padding: EdgeInsets.fromLTRB(sidePad, 12, sidePad, 0),
                       sliver: SliverToBoxAdapter(
@@ -447,21 +469,21 @@ class _ModelDiscoveryScreenState extends ConsumerState<ModelDiscoveryScreen> {
                     SliverPadding(
                       padding: EdgeInsets.symmetric(horizontal: sidePad),
                       sliver: SliverList.builder(
-                        itemCount: filtered.length,
+                        itemCount: groups.length,
                         addRepaintBoundaries: true,
                         itemBuilder: (context, index) {
-                          final model = filtered[index];
+                          final variants = groups[index];
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
-                            child: ModelCard(
-                              key: ValueKey(model.id),
-                              model: model,
-                              fit: estimates[model.id]!.fit,
-                              installed: installedIds.contains(model.id),
-                              task: taskById[model.id],
-                              onTap: () => context.push('/models/${model.id}'),
-                              onDownload: () => _download(model),
-                              onResume: () => _resume(model),
+                            child: ModelGroupCard(
+                              key: ValueKey(variants.first.name),
+                              variants: variants,
+                              estimates: estimates,
+                              installedIds: installedIds,
+                              taskById: taskById,
+                              onOpenDetails: (m) => context.push('/models/${m.id}'),
+                              onDownload: _download,
+                              onResume: _resume,
                             ),
                           );
                         },

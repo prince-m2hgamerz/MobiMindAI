@@ -110,8 +110,9 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       'No analytics, crash-reporting or advertising SDKs.',
                       'No advertising identifiers, device fingerprints or location data.',
                       'No push notifications or Firebase Cloud Messaging tokens.',
-                      'No prompts, replies, chat history or model interactions are sent to us or to '
-                          'any AI service — there is no cloud AI fallback.',
+                      'No prompts, replies, chat history or model interactions are sent to any AI '
+                          'cloud service — there is no cloud AI fallback. Chats are only uploaded '
+                          'if you explicitly turn on optional cloud sync or submit a response report.',
                       'No contact lists, photos, microphone, camera or other sensitive permissions.',
                     ],
                   ),
@@ -126,6 +127,10 @@ class PrivacyPolicyScreen extends StatelessWidget {
                           'operate or proxy the download server.',
                       'Optional account: if you sign in, the app connects to Google Firebase services '
                           '(Firebase Authentication and Cloud Firestore).',
+                      'Optional response reports: if you tap the flag icon on an AI reply and '
+                          'submit a report, the reason, your optional note, model ID and (only if '
+                          'checked) a short snippet of that reply are sent to our Cloud Firestore '
+                          'safety inbox so we can investigate and improve model guidance.',
                       'External links: tapping a license or repository link opens your browser; the '
                           'destination site’s privacy policy applies.',
                     ],
@@ -145,7 +150,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       'If you turn on cloud sync, your conversations and messages are copied to Cloud '
                           'Firestore under users/{your UID}. Security rules restrict this data so only '
                           'your authenticated account can read or write it. Sync uses last-write-wins. '
-                          'Installed models and app settings are never uploaded.',
+                          'Data is encrypted in transit (TLS) and at rest by Google Cloud, but it is '
+                          'NOT end-to-end encrypted. Installed models and app settings are never uploaded.',
                       'We do not use account data for advertising, profiling or any purpose other than '
                           'providing sign-in and sync. Google processes this data as our service '
                           'provider under the Google Privacy Policy.',
@@ -164,7 +170,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
                           'your synced Firestore data, deletes the Firebase Authentication account, then '
                           'clears local chats and sync settings. Installed models remain on the device.',
                       'If deletion asks you to sign in again, sign out and back in, then retry. You can '
-                          'also request deletion through the developer contact on our Google Play listing.',
+                          'also request deletion online through the hosted account-deletion web page '
+                          'linked on our Google Play listing, or via developer support.',
                     ],
                   ),
                   const SizedBox(height: 12),

@@ -8,6 +8,7 @@ import '../data/inference/llama_engine_service.dart';
 import '../data/local/app_database.dart';
 import '../data/local/db_mappers.dart';
 import '../domain/chat/prompt_builder.dart';
+import '../domain/chat/safety_filter.dart';
 import '../domain/chat/thinking_parser.dart';
 import '../domain/models/app_settings.dart';
 import '../domain/models/chat_models.dart';
@@ -574,6 +575,28 @@ class ChatController extends Notifier<ChatState> {
 
     var finishedNormally = false;
     try {
+      final historyRows = await env.db.getActiveMessages(conversationId);
+      final latestUserText = historyRows
+          .lastWhere(
+            (r) => r.role == MessageRole.user.wireName && !r.isError,
+            orElse: () => historyRows.last,
+          )
+          .content;
+      final inputSafety = SafetyFilter.checkInput(latestUserText);
+      if (!inputSafety.allowed) {
+        await _insertAssistant(
+          conversationId: conversationId,
+          modelId: installed.id,
+          content:
+              inputSafety.refusalMessage ??
+              'I can’t help with that request.',
+          isError: false,
+        );
+        finishedNormally = true;
+        await _finishGeneration(conversationId);
+        return;
+      }
+
       await env.engine.ensureLoaded(
         model: installed,
         info: info,
@@ -581,7 +604,6 @@ class ChatController extends Notifier<ChatState> {
         contextPreference: settings.contextLength,
       );
 
-      final historyRows = await env.db.getActiveMessages(conversationId);
       final prompt = buildChatPrompt(
         systemPrompt: settings.systemPrompt,
         history: historyRows.map((r) => r.toDomain()),
@@ -693,10 +715,23 @@ class ChatController extends Notifier<ChatState> {
         return;
       }
 
+      final outputSafety = SafetyFilter.checkOutput(fullText);
+      final safeText = outputSafety.allowed
+          ? fullText
+          : (outputSafety.refusalMessage ??
+                'This reply was blocked by MobiMind’s on-device safety filter.');
+      if (done.generatedTokens >= 8 && done.tokensPerSecond > 0) {
+        unawaited(
+          ref.read(settingsProvider.notifier).recordMeasuredTps(
+                done.tokensPerSecond,
+              ),
+        );
+      }
+
       await _insertAssistant(
         conversationId: conversationId,
         modelId: installed.id,
-        content: fullText,
+        content: safeText,
         isError: false,
         tokenCount: done.generatedTokens > 0 ? done.generatedTokens : null,
       );
@@ -746,9 +781,12 @@ class ChatController extends Notifier<ChatState> {
 
   String? _formatStats(GenerationDoneEvent done) {
     if (done.generatedTokens <= 0) return null;
-    if (done.elapsedMs <= 0) return '${done.generatedTokens} tokens';
+    final trimNote = done.trimmedTurns > 0
+        ? ' · ${done.trimmedTurns} older ${done.trimmedTurns == 1 ? 'turn' : 'turns'} trimmed'
+        : '';
+    if (done.elapsedMs <= 0) return '${done.generatedTokens} tokens$trimNote';
     final tps = done.tokensPerSecond;
-    return '${done.generatedTokens} tokens · ${tps.toStringAsFixed(1)} tok/s';
+    return '${done.generatedTokens} tokens · ${tps.toStringAsFixed(1)} tok/s$trimNote';
   }
 
   Future<void> _finishGeneration(

@@ -58,6 +58,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
     final colors = context.colors;
     final catalog = ref.watch(catalogProvider);
     final tasks = ref.watch(downloadTasksProvider).value ?? const <DownloadTask>[];
+    final settings = ref.watch(settingsProvider);
     final manager = ref.read(environmentProvider).downloadManager;
     final finishedCount = tasks
         .where(
@@ -127,6 +128,33 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
                         'Downloads run while MobiMind is open. If Android closes the app, active '
                         'downloads pause — resume them here. Every file is checked against its '
                         'SHA-256 before it is installed.',
+                  ),
+                  const SizedBox(height: 10),
+                  AppCard(
+                    padding: const EdgeInsets.fromLTRB(14, 4, 8, 4),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        secondary: const IconTile(
+                          icon: Icons.wifi_rounded,
+                          size: 38,
+                        ),
+                        value: settings.wifiOnlyDownloads,
+                        activeThumbColor: colors.accent,
+                        title: Text(
+                          'Wi-Fi only',
+                          style: context.texts.titleSmall,
+                        ),
+                        subtitle: Text(
+                          'Wait for Wi-Fi or Ethernet before starting or resuming downloads.',
+                          style: context.texts.bodySmall,
+                        ),
+                        onChanged: (value) => ref
+                            .read(settingsProvider.notifier)
+                            .setWifiOnlyDownloads(value),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 14),
                   if (tasks.isEmpty)

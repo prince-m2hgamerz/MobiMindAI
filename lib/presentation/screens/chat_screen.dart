@@ -5,9 +5,11 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../application/chat_controller.dart';
 import '../../application/providers.dart';
+import '../../data/safety/content_report_service.dart';
 import '../../domain/models/chat_models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/chat_message.dart';
@@ -142,6 +144,35 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _scheduleScroll(animate: true);
   }
 
+  Future<void> _reportMessage(
+    ChatMessage message,
+    List<ChatMessage> allMessages,
+    String modelId,
+    String modelName,
+  ) async {
+    String? promptText;
+    final idx = allMessages.indexWhere((m) => m.id == message.id);
+    if (idx > 0) {
+      for (var i = idx - 1; i >= 0; i--) {
+        if (allMessages[i].role == MessageRole.user) {
+          promptText = allMessages[i].content;
+          break;
+        }
+      }
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _ReportResponseSheet(
+        modelId: modelId,
+        modelName: modelName,
+        responseText: message.content,
+        userPromptText: promptText,
+      ),
+    );
+  }
+
   Future<void> _rename() async {
     final chat = _chat;
     final conversation = ref.read(chatProvider).conversation;
@@ -193,6 +224,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final state = ref.watch(chatProvider);
+    final device = ref.watch(deviceProfileProvider);
     final installed =
         ref.watch(installedModelsProvider).value ??
         const <InstalledModel>[];
@@ -368,6 +400,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         child: Column(
           children: [
             SizedBox(height: MediaQuery.paddingOf(context).top + 68),
+            if (device.isOverheating && conversation != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 820),
+                    child: const InfoBanner(
+                      tone: BannerTone.warning,
+                      icon: Icons.thermostat_rounded,
+                      message:
+                          'Phone is warm — fewer CPU threads and reduced blur are active to keep it cool.',
+                    ),
+                  ),
+                ),
+              ),
             if (transientError != null && conversation != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
@@ -392,6 +439,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 loadingModel,
                 isThinking,
                 lastStats,
+                modelName,
               ),
             ),
             if (conversation != null)
@@ -419,6 +467,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     bool loadingModel,
     bool isThinking,
     String? lastStats,
+    String modelName,
   ) {
     if (conversation == null) {
       if (state.error != null) {
@@ -485,6 +534,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     onCopy: () => _copy(message.content),
                     onEdit: () => _edit(message),
                     onRegenerate: _regenerate,
+                    onReport:
+                        message.role == MessageRole.assistant &&
+                                !message.isStreaming &&
+                                !message.isError
+                            ? () => _reportMessage(
+                                  message,
+                                  messages,
+                                  conversation.modelId,
+                                  modelName,
+                                )
+                            : null,
                   );
                 },
               ),
@@ -595,6 +655,238 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReportResponseSheet extends ConsumerStatefulWidget {
+  const _ReportResponseSheet({
+    required this.modelId,
+    required this.modelName,
+    required this.responseText,
+    this.userPromptText,
+  });
+
+  final String modelId;
+  final String modelName;
+  final String responseText;
+  final String? userPromptText;
+
+  @override
+  ConsumerState<_ReportResponseSheet> createState() =>
+      _ReportResponseSheetState();
+}
+
+class _ReportResponseSheetState extends ConsumerState<_ReportResponseSheet> {
+  String _reason = kContentReportReasons.first;
+  final TextEditingController _note = TextEditingController();
+  bool _includeExcerpt = true;
+  bool _submitting = false;
+  ReportSubmitResult? _result;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    setState(() => _submitting = true);
+    final env = ref.read(environmentProvider);
+    final user = ref.read(authUserProvider);
+    final service =
+        env.contentReportService ?? ContentReportService(db: env.db);
+    final result = await service.submit(
+      reason: _reason,
+      note: _note.text,
+      modelId: widget.modelId,
+      modelName: widget.modelName,
+      includeExcerpt: _includeExcerpt,
+      responseText: widget.responseText,
+      userPromptText: widget.userPromptText,
+      appVersion: env.versionLabel,
+      uid: user?.uid,
+    );
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      _result = result;
+    });
+  }
+
+  Future<void> _share(ContentReport report) async {
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: report.toShareText(),
+          subject: 'MobiMind AI Content Report',
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      showAppSnack(context, 'Sharing is not available right now.', isError: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final result = _result;
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 6, 16, 10),
+              child: Row(
+                children: [
+                  Icon(Icons.flag_outlined, color: colors.accent, size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      result == null ? 'Report AI response' : 'Report received',
+                      style: context.texts.headlineSmall,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Divider(height: 1, color: colors.border),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
+                child: result != null
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          InfoBanner(
+                            tone: BannerTone.success,
+                            icon: Icons.check_circle_outline_rounded,
+                            message: result.uploadedToCloud
+                                ? 'Thank you. Your report was submitted to the MobiMind team.'
+                                : 'Saved on this device and queued to send automatically once online.',
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            'Report ID: ${result.report.id}',
+                            style: context.texts.labelSmall?.copyWith(
+                              fontFamily: AppTheme.fontMono,
+                              color: colors.inkTertiary,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          OutlinedButton.icon(
+                            onPressed: () => _share(result.report),
+                            icon: const Icon(Icons.ios_share_rounded, size: 18),
+                            label: const Text('Share a copy'),
+                          ),
+                          const SizedBox(height: 10),
+                          FilledButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text('Done'),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Why are you reporting this reply from ${widget.modelName}?',
+                            style: context.texts.bodyMedium?.copyWith(
+                              color: colors.inkSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          RadioGroup<String>(
+                            groupValue: _reason,
+                            onChanged: (value) {
+                              if (!_submitting && value != null) {
+                                setState(() => _reason = value);
+                              }
+                            },
+                            child: Column(
+                              children: [
+                                for (final reason in kContentReportReasons)
+                                  RadioListTile<String>(
+                                    value: reason,
+                                    enabled: !_submitting,
+                                    dense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    activeColor: colors.accent,
+                                    title: Text(
+                                      reason,
+                                      style: context.texts.bodyMedium,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: _note,
+                            maxLines: 3,
+                            maxLength: 500,
+                            enabled: !_submitting,
+                            decoration: const InputDecoration(
+                              labelText: 'Additional details (optional)',
+                              hintText: 'Describe what went wrong…',
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          CheckboxListTile(
+                            value: _includeExcerpt,
+                            contentPadding: EdgeInsets.zero,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            activeColor: colors.accent,
+                            title: Text(
+                              'Include the flagged reply snippet',
+                              style: context.texts.bodySmall?.copyWith(
+                                color: colors.ink,
+                              ),
+                            ),
+                            subtitle: Text(
+                              'Only the short snippet and reason are sent — never your full chat history.',
+                              style: context.texts.labelSmall?.copyWith(
+                                color: colors.inkTertiary,
+                              ),
+                            ),
+                            onChanged: _submitting
+                                ? null
+                                : (v) => setState(
+                                      () => _includeExcerpt = v ?? true,
+                                    ),
+                          ),
+                          const SizedBox(height: 14),
+                          FilledButton.icon(
+                            onPressed: _submitting ? null : _submit,
+                            icon: _submitting
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.send_rounded, size: 18),
+                            label: Text(
+                              _submitting ? 'Sending report…' : 'Submit report',
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -10,6 +10,7 @@ import 'domain/models/app_settings.dart';
 import 'presentation/router/app_router.dart';
 import 'presentation/screens/splash_screen.dart';
 import 'presentation/theme/app_theme.dart';
+import 'presentation/widgets/liquid_glass.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -148,13 +149,47 @@ class _StartupErrorScreen extends StatelessWidget {
 
 /// The themed, routed application. Expects [environmentProvider] to be
 /// overridden (which [MobiMindBootstrap] does once bootstrapping finishes).
-class MobiMindApp extends ConsumerWidget {
+class MobiMindApp extends ConsumerStatefulWidget {
   const MobiMindApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MobiMindApp> createState() => _MobiMindAppState();
+}
+
+class _MobiMindAppState extends ConsumerState<MobiMindApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    // Release the resident model when Android signals low memory and no reply
+    // is currently streaming, preventing the OS from terminating the process.
+    try {
+      final engine = ref.read(environmentProvider).engine;
+      if (!engine.isGenerating && engine.loaded != null) {
+        unawaited(engine.unload().catchError((_) {}));
+      }
+    } catch (_) {
+      // Ignore if environment is already tearing down.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
+    final device = ref.watch(deviceProfileProvider);
     final router = ref.watch(routerProvider);
+    final reduceEffects = settings.reduceTransparency || device.isOverheating;
     final themeMode = switch (settings.theme) {
       AppThemePreference.system => ThemeMode.system,
       AppThemePreference.light => ThemeMode.light,
@@ -170,8 +205,12 @@ class MobiMindApp extends ConsumerWidget {
       scrollBehavior: const _IosScrollBehavior(),
       routerConfig: router,
       builder: (context, child) {
+        final content = GlassEffectsScope(
+          reduceTransparency: reduceEffects,
+          child: child ?? const SizedBox.shrink(),
+        );
         final media = MediaQuery.maybeOf(context);
-        if (media == null) return child ?? const SizedBox.shrink();
+        if (media == null) return content;
         // Respect accessibility text scaling while keeping layouts usable.
         final clamped = media.copyWith(
           textScaler: media.textScaler.clamp(
@@ -179,7 +218,7 @@ class MobiMindApp extends ConsumerWidget {
             maxScaleFactor: 1.6,
           ),
         );
-        return MediaQuery(data: clamped, child: child ?? const SizedBox.shrink());
+        return MediaQuery(data: clamped, child: content);
       },
     );
   }

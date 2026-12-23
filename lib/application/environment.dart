@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -14,6 +16,7 @@ import '../data/downloads/download_manager.dart';
 import '../data/inference/llama_engine_service.dart';
 import '../data/local/app_database.dart';
 import '../data/local/db_mappers.dart';
+import '../data/safety/content_report_service.dart';
 import '../data/sync/sync_service.dart';
 import '../domain/models/app_settings.dart';
 import '../domain/models/device_profile.dart';
@@ -32,6 +35,7 @@ class AppEnvironment {
     required this.authService,
     required this.syncService,
     required this.downloadManager,
+    this.contentReportService,
     required this.appDirectory,
     required this.firebaseWarning,
     required this.versionLabel,
@@ -47,6 +51,7 @@ class AppEnvironment {
   final AuthService authService;
   final SyncService syncService;
   final DownloadManager downloadManager;
+  final ContentReportService? contentReportService;
   final Directory appDirectory;
   final String? firebaseWarning;
   final String versionLabel;
@@ -95,6 +100,17 @@ Future<AppEnvironment> buildEnvironment() async {
 
   final authService = AuthService(auth: firebaseAuth);
   final syncService = SyncService(db: db, firestore: firestore);
+  final contentReportService = ContentReportService(
+    db: db,
+    firestore: firestore,
+  );
+  if (firestore != null) {
+    unawaited(
+      contentReportService.flushPending(
+        currentUid: firebaseAuth?.currentUser?.uid,
+      ),
+    );
+  }
   final engine = LlamaEngineService();
 
   final downloadManager = DownloadManager(
@@ -104,6 +120,20 @@ Future<AppEnvironment> buildEnvironment() async {
     freeStorageBytes: () async {
       final profile = await deviceService.readProfile();
       return profile.freeStorageBytes;
+    },
+    isWifiOnlyEnabled: () async {
+      final current = await settingsRepository.load();
+      return current.wifiOnlyDownloads;
+    },
+    isUnmeteredConnection: () async {
+      try {
+        final results = await Connectivity().checkConnectivity();
+        return results.contains(ConnectivityResult.wifi) ||
+            results.contains(ConnectivityResult.ethernet);
+      } catch (_) {
+        // Don't block downloads on platforms where connectivity status fails.
+        return true;
+      }
     },
   );
   await downloadManager.initialize();
@@ -127,6 +157,7 @@ Future<AppEnvironment> buildEnvironment() async {
     authService: authService,
     syncService: syncService,
     downloadManager: downloadManager,
+    contentReportService: contentReportService,
     appDirectory: appDirectory,
     firebaseWarning: firebaseWarning,
     versionLabel: versionLabel,

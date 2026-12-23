@@ -52,3 +52,19 @@ app.*.map.json
 **/*.jks
 **/*.keystore
 android/app/upload-keystore.jks
+
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+**/*service-account*.json
+**/*service_account*.json
+firebase-debug.log
+
+# Next.js website (/web)
+/web/node_modules/
+/web/.next/
+/web/out/
+/web/.vercel/
+/web/*.tsbuildinfo
+/web/next-env.d.ts

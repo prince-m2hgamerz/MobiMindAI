@@ -3,9 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/providers.dart';
+import '../../data/downloads/download_manager.dart';
+import '../../domain/models/memory_estimator.dart';
+import '../../domain/models/model_info.dart';
 import '../theme/app_theme.dart';
+import '../utils/formatters.dart';
+import '../utils/model_ui.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/common.dart';
+import '../widgets/dialogs.dart';
 import '../widgets/liquid_glass.dart';
 import '../widgets/model_widgets.dart';
 
@@ -72,6 +78,44 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     context.go('/sign-in');
   }
 
+  ModelInfo? _pickRecommendedModel() {
+    final catalog = ref.read(catalogProvider);
+    final device = ref.read(deviceProfileProvider);
+    if (catalog.models.isEmpty) return null;
+    final candidates = catalog.models
+        .where(
+          (m) =>
+              MemoryEstimator.estimate(m, device).fit == FitLevel.recommended,
+        )
+        .toList();
+    final pool = candidates.isNotEmpty ? candidates : catalog.models.toList();
+    pool.sort((a, b) {
+      final byQuality = modelQualityScore(b).compareTo(modelQualityScore(a));
+      if (byQuality != 0) return byQuality;
+      return a.downloadSizeBytes.compareTo(b.downloadSizeBytes);
+    });
+    return pool.first;
+  }
+
+  Future<void> _downloadAndStart(ModelInfo model) async {
+    try {
+      await ref.read(environmentProvider).downloadManager.enqueue(model.id);
+      await ref.read(settingsProvider.notifier).completeOnboarding();
+      if (!mounted) return;
+      context.go('/downloads');
+    } on DownloadException catch (e) {
+      if (!mounted) return;
+      showAppSnack(context, e.message, isError: true);
+    } catch (_) {
+      if (!mounted) return;
+      showAppSnack(
+        context,
+        'Could not start the download right now. You can pick a model on the next screen.',
+        isError: true,
+      );
+    }
+  }
+
   void _next() {
     if (_index >= _pages.length - 1) {
       _finish();
@@ -129,6 +173,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _buildNarrow(BuildContext context) {
+    final recommended = _pickRecommendedModel();
     return Column(
       children: [
         Expanded(
@@ -182,36 +227,54 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
-          child: GlassSurface(
-            radius: 30,
-            blur: 22,
-            padding: const EdgeInsets.fromLTRB(18, 10, 10, 10),
-            child: Row(
-              children: [
-                _Dots(index: _index, count: _pages.length),
-                const Spacer(),
-                FilledButton(
-                  onPressed: _next,
-                  style: FilledButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                    ),
-                    minimumSize: const Size(0, 48),
-                    padding: const EdgeInsets.symmetric(horizontal: 22),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _index == _pages.length - 1 ? 'Get started' : 'Next',
-                      ),
-                      const SizedBox(width: 6),
-                      const Icon(Icons.arrow_forward_rounded, size: 18),
-                    ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_index == _pages.length - 1 && recommended != null) ...[
+                OutlinedButton.icon(
+                  onPressed: () => _downloadAndStart(recommended),
+                  icon: const Icon(Icons.download_rounded, size: 18),
+                  label: Text(
+                    'Download ${recommended.name} (${formatBytes(recommended.downloadSizeBytes)})',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(height: 10),
               ],
-            ),
+              GlassSurface(
+                radius: 30,
+                blur: 22,
+                padding: const EdgeInsets.fromLTRB(18, 10, 10, 10),
+                child: Row(
+                  children: [
+                    _Dots(index: _index, count: _pages.length),
+                    const Spacer(),
+                    FilledButton(
+                      onPressed: _next,
+                      style: FilledButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                        ),
+                        minimumSize: const Size(0, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 22),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _index == _pages.length - 1 ? 'Get started' : 'Next',
+                          ),
+                          const SizedBox(width: 6),
+                          const Icon(Icons.arrow_forward_rounded, size: 18),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ],

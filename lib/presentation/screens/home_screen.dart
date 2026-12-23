@@ -15,6 +15,7 @@ import '../../domain/models/memory_estimator.dart';
 import '../../domain/models/model_info.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
+import '../utils/model_ui.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/common.dart';
 import '../widgets/composer.dart';
@@ -663,15 +664,31 @@ class _FirstModelCard extends ConsumerWidget {
     ranked.sort((a, b) {
       final byFit = rank(a.estimate.fit).compareTo(rank(b.estimate.fit));
       if (byFit != 0) return byFit;
+      final byQuality = modelQualityScore(b.model).compareTo(
+        modelQualityScore(a.model),
+      );
+      if (byQuality != 0) return byQuality;
       return a.model.downloadSizeBytes.compareTo(b.model.downloadSizeBytes);
     });
-    final recommended = ranked
-        .where((r) => r.estimate.fit == FitLevel.recommended)
-        .take(2)
-        .toList();
-    final picks = recommended.isNotEmpty
-        ? recommended
-        : ranked.take(2).toList();
+    // Pick distinct base models so both recommendations offer a real choice.
+    List<({ModelInfo model, MemoryEstimate estimate})> distinctTop(
+      Iterable<({ModelInfo model, MemoryEstimate estimate})> source,
+    ) {
+      final seen = <String>{};
+      final out = <({ModelInfo model, MemoryEstimate estimate})>[];
+      for (final item in source) {
+        if (seen.add(item.model.name)) {
+          out.add(item);
+          if (out.length == 2) break;
+        }
+      }
+      return out;
+    }
+
+    final recommended = distinctTop(
+      ranked.where((r) => r.estimate.fit == FitLevel.recommended),
+    );
+    final picks = recommended.isNotEmpty ? recommended : distinctTop(ranked);
 
     return AppCard(
       padding: const EdgeInsets.all(18),
@@ -777,7 +794,7 @@ class _PickRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${model.quantization} · ${formatBytes(model.downloadSizeBytes)} · '
+                      '${plainQuantLabel(model.quantization)} · ${formatBytes(model.downloadSizeBytes)} · '
                       '${model.parameterLabel}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

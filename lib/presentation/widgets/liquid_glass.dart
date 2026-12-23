@@ -4,6 +4,30 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
+/// Inherited toggle that disables GPU `BackdropFilter` blur passes and raises
+/// surface opacity when the user enables **Reduce transparency** or when
+/// Android reports thermal throttling (`thermalStatus >= 2`).
+class GlassEffectsScope extends InheritedWidget {
+  const GlassEffectsScope({
+    super.key,
+    required this.reduceTransparency,
+    required super.child,
+  });
+
+  final bool reduceTransparency;
+
+  static bool shouldReduce(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<GlassEffectsScope>()
+            ?.reduceTransparency ??
+        false;
+  }
+
+  @override
+  bool updateShouldNotify(GlassEffectsScope oldWidget) =>
+      oldWidget.reduceTransparency != reduceTransparency;
+}
+
 /// Atmospheric wallpaper backdrop providing soft warm & cool diffused orbs
 /// behind translucent Apple iOS 26 Liquid Glass surfaces.
 ///
@@ -184,7 +208,12 @@ class GlassSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final fill = tintColor ?? (useBlur ? context.glassFill : context.glassFillStrong);
+    final reduceEffects = GlassEffectsScope.shouldReduce(context);
+    final effectiveBlur = useBlur && !reduceEffects && blur > 0;
+    final fill = tintColor ??
+        (reduceEffects
+            ? (isDark ? const Color(0xFF1C1C22) : const Color(0xFFFFFFFF))
+            : (effectiveBlur ? context.glassFill : context.glassFillStrong));
     final br = circle ? BorderRadius.circular(999) : BorderRadius.circular(radius);
 
     final topRim = borderColor ?? context.glassRimBright;
@@ -244,7 +273,7 @@ class GlassSurface extends StatelessWidget {
       ),
     );
 
-    if (useBlur && blur > 0) {
+    if (effectiveBlur) {
       final sigma = blur.clamp(0.0, 14.0);
       surface = ClipRRect(
         borderRadius: br,

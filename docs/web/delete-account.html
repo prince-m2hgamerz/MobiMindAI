@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Delete Your MobiMind AI Account &amp; Data</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f2f2f7;
+      --card: rgba(255, 255, 255, 0.88);
+      --ink: #1c1917;
+      --muted: #57534e;
+      --accent: #c65d3b;
+      --accent-soft: rgba(198, 93, 59, 0.12);
+      --border: rgba(28, 25, 23, 0.1);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #060608;
+        --card: rgba(28, 28, 34, 0.88);
+        --ink: #f5f5f4;
+        --muted: #a8a29e;
+        --accent: #e07e5c;
+        --accent-soft: rgba(224, 126, 92, 0.16);
+        --border: rgba(255, 255, 255, 0.1);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, var(--accent-soft), transparent 42%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      padding: 32px 16px 56px;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      backdrop-filter: blur(16px);
+      margin-bottom: 16px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      line-height: 1.3;
+    }
+    p, li {
+      color: var(--muted);
+      font-size: 15px;
+    }
+    ol, ul {
+      padding-left: 20px;
+      margin: 8px 0 0;
+    }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      background: var(--accent-soft);
+      color: var(--ink);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .note {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card">
+      <span class="eyebrow">MobiMind AI · M2H Web Solution</span>
+      <h1>Delete your account and data</h1>
+      <p>
+        This page explains how to permanently delete your <strong>MobiMind AI</strong>
+        (<code>in.m2hwebsolution.mobimind</code>) account and any optional cloud-synced data.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Option 1: Delete immediately inside the app (fastest)</h2>
+      <ol>
+        <li>Open <strong>MobiMind AI</strong> on your device.</li>
+        <li>Go to <strong>Settings &rarr; Account</strong>.</li>
+        <li>Scroll to <strong>Danger zone</strong> and tap <strong>Delete account</strong>.</li>
+        <li>Confirm <strong>Delete everything</strong>.</li>
+      </ol>
+      <p class="note">
+        If prompted to re-authenticate, sign out, sign back in, and tap <strong>Delete account</strong> again.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Option 2: Request deletion without the app</h2>
+      <p>
+        If you have already uninstalled MobiMind AI or cannot access the app, email
+        <a href="mailto:help@m2hwebsolution.in">help@m2hwebsolution.in</a> with the subject:
+      </p>
+      <p><code>MobiMind AI — Account Deletion Request</code></p>
+      <p>Include the email address used to sign in (Google Sign-In or Email/Password). We verify ownership and complete deletion within <strong>7 business days</strong>.</p>
+    </section>
+
+    <section class="card">
+      <h2>What gets deleted</h2>
+      <ul>
+        <li><strong>Firebase Authentication account:</strong> email, display name, profile photo URL, and UID.</li>
+        <li><strong>Cloud Firestore synced data:</strong> all documents under <code>users/{your UID}</code>, including synced conversations and messages.</li>
+        <li><strong>Local chats (when deleting in-app):</strong> all conversations and messages saved on the device.</li>
+      </ul>
+      <p class="note">
+        <strong>What may be retained:</strong> anonymous or de-identified safety reports you voluntarily submitted
+        through the in-app Report button are retained only as long as needed to investigate safety issues.
+        Downloaded GGUF model files remain in local device storage until you delete them or uninstall the app.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Delete only local data (no account required)</h2>
+      <p>
+        If you never signed in, MobiMind AI has no account or cloud copy of your chats.
+        You can delete individual chats or all chats inside <strong>History</strong>, or uninstall the app
+        to remove all local chats, settings, and downloaded models.
+      </p>
+    </section>
+
+    <footer>
+      &copy; 2026 M2H Web Solution &middot; MobiMind AI (<code>in.m2hwebsolution.mobimind</code>)
+    </footer>
+  </main>
+</body>
+</html>

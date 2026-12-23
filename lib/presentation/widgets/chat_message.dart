@@ -27,6 +27,7 @@ class ChatMessageTile extends StatelessWidget {
     required this.onCopy,
     required this.onEdit,
     required this.onRegenerate,
+    this.onReport,
   });
 
   final ChatMessage message;
@@ -38,6 +39,7 @@ class ChatMessageTile extends StatelessWidget {
   final VoidCallback onCopy;
   final VoidCallback onEdit;
   final VoidCallback onRegenerate;
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -325,6 +327,12 @@ class ChatMessageTile extends StatelessWidget {
                     icon: Icons.replay_rounded,
                     tooltip: 'Regenerate reply',
                     onTap: onRegenerate,
+                  ),
+                if (onReport != null)
+                  _IconAction(
+                    icon: Icons.flag_outlined,
+                    tooltip: 'Report response',
+                    onTap: onReport!,
                   ),
                 if (isLast &&
                     !isGenerating &&

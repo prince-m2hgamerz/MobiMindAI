@@ -595,7 +595,7 @@ class _HeroCard extends StatelessWidget {
                       runSpacing: 6,
                       children: [
                         PillTag(
-                          label: model.quantization,
+                          label: plainQuantLabel(model.quantization),
                           dense: true,
                           background: accent.withValues(alpha: 0.13),
                           foreground: accent,
@@ -803,14 +803,23 @@ class _FitCard extends StatelessWidget {
   }
 }
 
-class _SpecsCard extends StatelessWidget {
+class _SpecsCard extends StatefulWidget {
   const _SpecsCard({required this.model, required this.onOpenUrl});
 
   final ModelInfo model;
   final Future<void> Function(String url) onOpenUrl;
 
   @override
+  State<_SpecsCard> createState() => _SpecsCardState();
+}
+
+class _SpecsCardState extends State<_SpecsCard> {
+  bool _showAdvanced = false;
+
+  @override
   Widget build(BuildContext context) {
+    final model = widget.model;
+    final onOpenUrl = widget.onOpenUrl;
     final colors = context.colors;
     final params = model.parameters > 0
         ? '${model.parameterLabel} (${formatCount(model.parameters)})'
@@ -820,22 +829,19 @@ class _SpecsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Specifications', style: context.texts.titleLarge),
+          Text('Overview & details', style: context.texts.titleLarge),
           const SizedBox(height: 8),
-          DetailRow(label: 'Parameters', value: params),
-          DetailRow(label: 'Quantization', value: model.quantization),
+          DetailRow(
+            label: 'Quality tier',
+            value: plainQuantLabel(model.quantization),
+          ),
           DetailRow(
             label: 'Download size',
-            value: '${formatBytes(model.downloadSizeBytes)} (${formatCount(model.downloadSizeBytes)} bytes)',
+            value: formatBytes(model.downloadSizeBytes),
           ),
           DetailRow(
-            label: 'Context window',
-            value: '${formatCount(model.contextLength)} tokens (${formatContext(model.contextLength)})',
-          ),
-          DetailRow(label: 'Architecture', value: model.architecture),
-          DetailRow(
-            label: 'KV cache',
-            value: '${formatBytes(model.kvBytesPerToken)} per token',
+            label: 'Memory window',
+            value: '${formatContext(model.contextLength)} tokens',
           ),
           DetailRow(label: 'Family', value: model.family),
           DetailRow(label: 'License', value: model.licenseSummary),
@@ -854,28 +860,65 @@ class _SpecsCard extends StatelessWidget {
                 ),
               ),
             ),
-          const Divider(height: 18),
-          DetailRow(label: 'Repository', value: model.repoId, monospace: true, selectable: true),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => onOpenUrl(model.repoUrl),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+          const Divider(height: 16),
+          InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            onTap: () => setState(() => _showAdvanced = !_showAdvanced),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Advanced technical details',
+                      style: context.texts.titleSmall,
+                    ),
+                  ),
+                  Icon(
+                    _showAdvanced
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    color: colors.inkSecondary,
+                  ),
+                ],
               ),
-              icon: const Icon(Icons.open_in_new_rounded, size: 15),
-              label: const Text('View source on Hugging Face'),
             ),
           ),
-          DetailRow(label: 'File', value: model.fileName, monospace: true, selectable: true),
-          DetailRow(label: 'SHA-256', value: model.sha256, monospace: true, selectable: true),
-          DetailRow(
-            label: 'Catalog verified',
-            value: model.verifiedAt.isEmpty ? 'At build time' : model.verifiedAt,
-          ),
-          const SizedBox(height: 4),
+          if (_showAdvanced) ...[
+            const SizedBox(height: 6),
+            DetailRow(label: 'Parameters', value: params),
+            DetailRow(label: 'Quantization', value: model.quantization),
+            DetailRow(
+              label: 'Exact download bytes',
+              value: '${formatCount(model.downloadSizeBytes)} bytes',
+            ),
+            DetailRow(label: 'Architecture', value: model.architecture),
+            DetailRow(
+              label: 'KV cache',
+              value: '${formatBytes(model.kvBytesPerToken)} per token',
+            ),
+            DetailRow(label: 'Repository', value: model.repoId, monospace: true, selectable: true),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => onOpenUrl(model.repoUrl),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                icon: const Icon(Icons.open_in_new_rounded, size: 15),
+                label: const Text('View source on Hugging Face'),
+              ),
+            ),
+            DetailRow(label: 'File', value: model.fileName, monospace: true, selectable: true),
+            DetailRow(label: 'SHA-256', value: model.sha256, monospace: true, selectable: true),
+            DetailRow(
+              label: 'Catalog verified',
+              value: model.verifiedAt.isEmpty ? 'At build time' : model.verifiedAt,
+            ),
+          ],
+          const SizedBox(height: 6),
           Text(
-            'Downloads come only from huggingface.co over HTTPS and are checked against this SHA-256 before the model is installed.',
+            'Downloads come only from huggingface.co over HTTPS and are checked against SHA-256 before the model is installed.',
             style: context.texts.labelSmall?.copyWith(
               color: colors.inkTertiary,
               height: 1.45,
@@ -924,6 +967,11 @@ class _TagsCard extends StatelessWidget {
                 for (final l in model.languages)
                   PillTag(label: l, icon: Icons.translate_rounded, dense: false),
               ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              languageGuidance(model),
+              style: context.texts.bodySmall?.copyWith(height: 1.45),
             ),
           ],
         ],

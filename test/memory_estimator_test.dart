@@ -15,9 +15,13 @@ void main() {
       expect(tierFor(2.7), RamTier.gb2);
       expect(tierFor(2.8), RamTier.gb3to4);
       expect(tierFor(4), RamTier.gb3to4);
-      expect(tierFor(5.4), RamTier.gb3to4);
+      expect(tierFor(4.5), RamTier.gb3to4);
+      // Real 6 GB Android phones reserve ~0.5–0.9 GiB for kernel/GPU/modem.
+      expect(tierFor(5.3), RamTier.gb6to8);
+      expect(tierFor(5.4), RamTier.gb6to8);
       expect(tierFor(5.6), RamTier.gb6to8);
       expect(tierFor(8), RamTier.gb6to8);
+      expect(tierFor(10.6), RamTier.gb12to16);
       expect(tierFor(12), RamTier.gb12to16);
       expect(tierFor(16), RamTier.gb12to16);
       expect(tierFor(22), RamTier.gb24to32);
@@ -76,6 +80,11 @@ void main() {
       expect(threads(6), 3);
       expect(threads(8), 4);
       expect(threads(16), 4);
+      // Thermal throttling (status >= 2) caps threads at 2.
+      expect(testDevice(cpuCores: 8, thermalStatus: 2).isOverheating, isTrue);
+      expect(testDevice(cpuCores: 8, thermalStatus: 2).recommendedThreads, 2);
+      expect(testDevice(cpuCores: 8, thermalStatus: 1).isOverheating, isFalse);
+      expect(testDevice(cpuCores: 8, thermalStatus: 1).recommendedThreads, 4);
     });
 
     test('formats Android version and thermal labels', () {

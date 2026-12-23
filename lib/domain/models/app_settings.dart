@@ -98,6 +98,9 @@ class AppSettings {
     this.syncEnabled = false,
     this.syncUid,
     this.lastPulledAt = 0,
+    this.wifiOnlyDownloads = false,
+    this.reduceTransparency = false,
+    this.lastMeasuredTps,
   });
 
   static const String defaultSystemPrompt =
@@ -124,6 +127,11 @@ class AppSettings {
   final bool syncEnabled;
   final String? syncUid;
   final int lastPulledAt;
+  final bool wifiOnlyDownloads;
+  final bool reduceTransparency;
+
+  /// Most recent real measured decode speed (tokens/sec) observed during chat.
+  final double? lastMeasuredTps;
 
   GenerationParams get generationParams => GenerationParams(
     temperature: temperature,
@@ -157,6 +165,10 @@ class AppSettings {
     String? syncUid,
     bool clearSyncUid = false,
     int? lastPulledAt,
+    bool? wifiOnlyDownloads,
+    bool? reduceTransparency,
+    double? lastMeasuredTps,
+    bool clearLastMeasuredTps = false,
   }) {
     return AppSettings(
       theme: theme ?? this.theme,
@@ -179,6 +191,11 @@ class AppSettings {
       syncEnabled: syncEnabled ?? this.syncEnabled,
       syncUid: clearSyncUid ? null : (syncUid ?? this.syncUid),
       lastPulledAt: lastPulledAt ?? this.lastPulledAt,
+      wifiOnlyDownloads: wifiOnlyDownloads ?? this.wifiOnlyDownloads,
+      reduceTransparency: reduceTransparency ?? this.reduceTransparency,
+      lastMeasuredTps: clearLastMeasuredTps
+          ? null
+          : (lastMeasuredTps ?? this.lastMeasuredTps),
     );
   }
 
@@ -199,6 +216,9 @@ class AppSettings {
     'syncEnabled': syncEnabled,
     'syncUid': syncUid,
     'lastPulledAt': lastPulledAt,
+    'wifiOnlyDownloads': wifiOnlyDownloads,
+    'reduceTransparency': reduceTransparency,
+    'lastMeasuredTps': lastMeasuredTps,
   };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -230,6 +250,13 @@ class AppSettings {
       syncEnabled: json['syncEnabled'] == true,
       syncUid: stringOf(json['syncUid']),
       lastPulledAt: intOf(json['lastPulledAt'], 0),
+      wifiOnlyDownloads: json['wifiOnlyDownloads'] == true,
+      reduceTransparency: json['reduceTransparency'] == true,
+      lastMeasuredTps: json['lastMeasuredTps'] is num &&
+              (json['lastMeasuredTps'] as num).isFinite &&
+              (json['lastMeasuredTps'] as num) > 0
+          ? (json['lastMeasuredTps'] as num).toDouble()
+          : null,
     );
   }
 }

@@ -318,7 +318,7 @@ class AboutScreen extends ConsumerWidget {
                         const DetailRow(
                           label: 'Compute',
                           value:
-                              'CPU only in this build. GPU / Vulkan offload is disabled.',
+                              'CPU only (Arm KleidiAI kernels on arm64-v8a). GPU / Vulkan offload is disabled.',
                         ),
                         const DetailRow(
                           label: 'Model format',
@@ -399,8 +399,9 @@ class AboutScreen extends ConsumerWidget {
                         ),
                         const _Bullet(
                           'AI responses are generated locally and may be inaccurate or offensive. '
-                          'If a model behaves unexpectedly, switch models or report an issue via '
-                          'our Google Play listing.',
+                          'An on-device safety filter screens severely harmful requests, and every '
+                          'AI reply includes a flag button to report offensive or unsafe output '
+                          'without leaving the app.',
                         ),
                       ],
                     ),

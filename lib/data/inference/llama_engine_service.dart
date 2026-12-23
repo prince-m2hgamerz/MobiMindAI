@@ -49,6 +49,7 @@ class GenerationDoneEvent extends GenerationEvent {
     required this.elapsedMs,
     this.error,
     this.reasoning,
+    this.trimmedTurns = 0,
   });
 
   /// One of: eog, stopped, length, thinking_exhausted, error.
@@ -58,6 +59,7 @@ class GenerationDoneEvent extends GenerationEvent {
   final int elapsedMs;
   final String? error;
   final String? reasoning;
+  final int trimmedTurns;
 
   bool get isError => finishReason == 'error';
 
@@ -221,6 +223,7 @@ class LlamaEngineService {
       elapsedMs: (message['elapsedMs'] as num?)?.toInt() ?? 0,
       error: message['error'] as String?,
       reasoning: message['reasoning'] as String?,
+      trimmedTurns: (message['trimmedTurns'] as num?)?.toInt() ?? 0,
     );
     if (controller != null && !controller.isClosed) {
       controller.add(event);
@@ -279,7 +282,11 @@ class LlamaEngineService {
     final requestId = 'load-${++_counter}';
     final pending = Completer<Map<String, dynamic>>();
     _pendingLoad = pending;
-    final nBatch = contextTokens < 256 ? contextTokens : 256;
+    const twoGib = 2 * 1024 * 1024 * 1024;
+    final preferredBatch = device.safeBudgetBytes >= twoGib && !device.isOverheating
+        ? 512
+        : 256;
+    final nBatch = contextTokens < preferredBatch ? contextTokens : preferredBatch;
     _worker!.send({
       'cmd': 'load',
       'requestId': requestId,

@@ -248,8 +248,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            'Your account is only used for optional sync. Prompts and replies are '
-                            'always generated on this device and are never sent to our servers.',
+                            'Your account is only used for optional cloud backup. Prompts are '
+                            'always answered locally on this device. Synced chats are encrypted in '
+                            'transit and at rest by Google Cloud, not end-to-end encrypted.',
                             style: context.texts.labelSmall?.copyWith(
                               color: colors.inkTertiary,
                               height: 1.45,
@@ -564,8 +565,9 @@ class _SyncCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             'Sync copies your conversations and messages to a private Firestore area tied to your '
-            'account and restricted to you. Conflicts are resolved by newest edit. Installed models '
-            'and settings never leave this device.',
+            'account and restricted to you (encrypted in transit and at rest, not end-to-end '
+            'encrypted). Conflicts are resolved by newest edit. Installed models and settings stay '
+            'on this device.',
             style: context.texts.bodySmall?.copyWith(height: 1.5),
           ),
           if (sync.lastError != null) ...[
